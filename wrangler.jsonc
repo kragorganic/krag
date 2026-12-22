@@ -19,5 +19,15 @@
       "binding": "HYPERDRIVE",
       "id": "2365519b7658497eaee0b1caaf9e046e"
     }
+  ],
+  "routes": [
+    {
+      "pattern": "kragorganic.com.np",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.kragorganic.com.np",
+      "custom_domain": true
+    }
   ]
 }
