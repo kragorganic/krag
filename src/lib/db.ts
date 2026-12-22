@@ -20,13 +20,15 @@ function createClient(url: string, max: number) {
 const requests = new WeakMap<object, PrismaClient>();
 
 export function getDb(): PrismaClient {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("Missing DATABASE_URL");
-
   if (process.env.KRAG_CLOUDFLARE === "1") {
-    const { ctx } = getCloudflareContext();
+    const { ctx, env } = getCloudflareContext() as {
+      ctx: object;
+      env?: { HYPERDRIVE?: { connectionString?: string } };
+    };
     const existing = requests.get(ctx);
     if (existing) return existing;
+    const url = env?.HYPERDRIVE?.connectionString || process.env.DATABASE_URL;
+    if (!url) throw new Error("Missing DATABASE_URL");
     const client = createClient(url, 2);
     requests.set(ctx, client);
     after(async () => {
@@ -35,6 +37,9 @@ export function getDb(): PrismaClient {
     });
     return client;
   }
+
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("Missing DATABASE_URL");
 
   // Node development and self-hosted Next.js can keep a pool across requests.
   const existing = globalThis.storeDatabase;

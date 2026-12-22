@@ -2,13 +2,20 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { postgresConfig } from "../src/lib/postgres";
 
 const mocks = vi.hoisted(() => ({
-  ctx: {}, after: vi.fn(), disconnect: vi.fn(),
+  ctx: {}, env: undefined as { HYPERDRIVE?: { connectionString?: string } } | undefined, after: vi.fn(), disconnect: vi.fn(),
+  pgConfigs: [] as Array<{ connectionString: string }>,
 }));
 vi.mock("@opennextjs/cloudflare", () => ({
-  getCloudflareContext: () => ({ ctx: mocks.ctx }),
+  getCloudflareContext: () => ({ ctx: mocks.ctx, env: mocks.env }),
 }));
 vi.mock("next/server", () => ({ after: mocks.after }));
-vi.mock("@prisma/adapter-pg", () => ({ PrismaPg: class {} }));
+vi.mock("@prisma/adapter-pg", () => ({
+  PrismaPg: class {
+    constructor(config: { connectionString: string }) {
+      mocks.pgConfigs.push(config);
+    }
+  },
+}));
 vi.mock("@prisma/client", () => ({
   PrismaClient: class { $disconnect = mocks.disconnect; },
 }));
@@ -18,6 +25,9 @@ const url = "postgresql://postgres.test:fake@aws-0-region.pooler.supabase.com:65
 describe("Cloudflare database access", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.ctx = {};
+    mocks.env = undefined;
+    mocks.pgConfigs.length = 0;
     vi.stubEnv("DATABASE_URL", url);
     vi.stubEnv("KRAG_CLOUDFLARE", "1");
     return () => { vi.unstubAllEnvs(); };
@@ -48,5 +58,17 @@ describe("Cloudflare database access", () => {
     expect(getDb()).toBe(second);
     await mocks.after.mock.calls[1][0]();
     expect(mocks.disconnect).toHaveBeenCalledTimes(2);
+  });
+
+  it("prefers the Hyperdrive binding connection string when available", () => {
+    mocks.env = {
+      HYPERDRIVE: {
+        connectionString: "postgresql://hyperdrive:pass@hyperdrive.local:5432/postgres",
+      },
+    };
+    getDb();
+    expect(mocks.pgConfigs.at(-1)?.connectionString).toBe(
+      "postgresql://hyperdrive:pass@hyperdrive.local:5432/postgres",
+    );
   });
 });
