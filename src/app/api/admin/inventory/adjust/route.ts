@@ -1,6 +1,7 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { stockAdjustmentSchema } from "@/lib/validations";
 
 export async function POST(req: NextRequest) {
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
 
     const { variantId, changeQuantity, reason, notes } = parsed.data;
 
-    const variant = await db.productVariant.findUnique({
+    const variant = await getDb().productVariant.findUnique({
       where: { id: variantId },
       include: { product: true },
     });
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
     const previousStock = variant.stock;
     const newStock = Math.max(0, previousStock + changeQuantity);
 
-    await db.$transaction(async (tx) => {
+    await getDb().$transaction(async (tx) => {
       await tx.productVariant.update({
         where: { id: variantId },
         data: { stock: newStock },
@@ -72,7 +73,6 @@ export async function POST(req: NextRequest) {
       newStock,
     });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to adjust stock";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to adjust stock");
   }
 }

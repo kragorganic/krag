@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,6 +29,20 @@ export function CartDrawer() {
   const [promoInput, setPromoInput] = useState("");
   const [promoMessage, setPromoMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
+
+  useEffect(() => {
+    if (!isCartDrawerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsCartDrawerOpen(false);
+    };
+    document.addEventListener("keydown", close);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", close);
+    };
+  }, [isCartDrawerOpen, setIsCartDrawerOpen]);
 
   if (!isCartDrawerOpen) return null;
 
@@ -78,6 +92,7 @@ export function CartDrawer() {
             </div>
             <button
               type="button"
+              aria-label="Close shopping cart"
               onClick={() => setIsCartDrawerOpen(false)}
               className="p-1.5 text-[#5c6b64] hover:text-[#141716] rounded-full hover:bg-[#f3eee3] transition-colors"
             >
@@ -233,7 +248,7 @@ export function CartDrawer() {
                   <form onSubmit={handleApplyPromo} className="flex space-x-2">
                     <input
                       type="text"
-                      placeholder="Coupon code (e.g. KRAG10)"
+                      placeholder="Coupon code"
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                       className="flex-1 px-3 py-1.5 text-xs bg-[#fbf9f5] border border-[#e6dfd3] rounded-md focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"

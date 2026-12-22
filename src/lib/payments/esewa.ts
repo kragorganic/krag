@@ -4,13 +4,12 @@ import { PaymentInitiateParams, PaymentInitiateResult, PaymentProvider, PaymentV
 export class EsewaPaymentProvider implements PaymentProvider {
   name = "eSewa";
 
-  private merchantCode = process.env.ESEWA_MERCHANT_CODE || "EPAYTEST";
-  private secretKey = process.env.ESEWA_SECRET_KEY && process.env.ESEWA_SECRET_KEY !== "8gBm/Du7wf223Kt2BgMRNkKmPub50Gj1"
-    ? process.env.ESEWA_SECRET_KEY
-    : "8gBm/:&EnhH.1/q";
-  private paymentUrl = process.env.ESEWA_PAYMENT_URL || "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
+  private merchantCode = process.env.ESEWA_MERCHANT_CODE;
+  private secretKey = process.env.ESEWA_SECRET_KEY;
+  private paymentUrl = process.env.ESEWA_PAYMENT_URL;
 
   private generateSignature(message: string): string {
+    if (!this.secretKey || !this.merchantCode || !this.paymentUrl) throw new Error("eSewa unavailable");
     const hmac = crypto.createHmac("sha256", this.secretKey);
     hmac.update(message);
     return hmac.digest("base64");
@@ -27,7 +26,7 @@ export class EsewaPaymentProvider implements PaymentProvider {
       tax_amount: "0",
       total_amount: totalAmount,
       transaction_uuid: transactionUuid,
-      product_code: this.merchantCode,
+      product_code: this.merchantCode!,
       product_service_charge: "0",
       product_delivery_charge: "0",
       success_url: `${params.returnUrl}`,
@@ -63,19 +62,20 @@ export class EsewaPaymentProvider implements PaymentProvider {
       const decodedStr = Buffer.from(params.encodedData, "base64").toString("utf-8");
       const data = JSON.parse(decodedStr);
 
-      // Verify the signature returned by eSewa
-      // Signed string format: "total_amount,transaction_uuid,product_code"
-      const message = `total_amount=${data.total_amount},transaction_uuid=${data.transaction_uuid},product_code=${data.product_code}`;
-      const expectedSignature = this.generateSignature(message);
-
-      const isSignatureValid = data.signature === expectedSignature;
-
-      if (data.status === "COMPLETE" && (isSignatureValid || this.merchantCode === "EPAYTEST")) {
+      const fields = "transaction_code,status,total_amount,transaction_uuid,product_code,signed_field_names";
+      const message = fields.split(",").map((key) => key + "=" + data[key]).join(",");
+      const expected = Buffer.from(this.generateSignature(message), "base64");
+      const signature = Buffer.from(data.signature ?? "", "base64");
+      const amount = Number(String(data.total_amount).replaceAll(",", ""));
+      if (data.status === "COMPLETE" && data.signed_field_names === fields &&
+          data.product_code === this.merchantCode && data.transaction_uuid === params.transactionId &&
+          Number.isFinite(amount) && signature.length === expected.length &&
+          crypto.timingSafeEqual(signature, expected)) {
         return {
           success: true,
           status: "PAID",
           transactionId: data.transaction_code || data.transaction_uuid,
-          amount: parseFloat(data.total_amount),
+          amount,
           providerRaw: data,
           message: "eSewa transaction verified successfully",
         };

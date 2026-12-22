@@ -1,6 +1,9 @@
+import { Prisma } from "@prisma/client";
+import { z } from "zod";
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export async function GET(
   _req: NextRequest,
@@ -10,7 +13,7 @@ export async function GET(
     await requireAdmin();
     const { id } = await props.params;
 
-    const order = await db.order.findUnique({
+    const order = await getDb().order.findUnique({
       where: { id },
       include: {
         items: {
@@ -31,9 +34,25 @@ export async function GET(
 
     return NextResponse.json({ success: true, order });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to load order details";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to load order details");
   }
+}
+
+const orderChanges = z.object({
+  updatedAt: z.iso.datetime().optional(),
+  status: z.enum(["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"]).optional(),
+  paymentStatus: z.enum(["PENDING", "PAID", "FAILED", "REFUNDED"]).optional(),
+  fulfillmentStatus: z.enum(["UNFULFILLED", "PARTIALLY_FULFILLED", "FULFILLED"]).optional(),
+  carrier: z.string().trim().optional(),
+  trackingNumber: z.string().trim().optional(),
+  cancellationReason: z.string().trim().optional(),
+});
+
+function conflict() {
+  return NextResponse.json(
+    { success: false, message: "This order changed. Reload it to see the latest details before saving." },
+    { status: 409 }
+  );
 }
 
 export async function PATCH(
@@ -43,85 +62,83 @@ export async function PATCH(
   try {
     const admin = await requireAdmin();
     const { id } = await props.params;
-    const body = await req.json();
+    const parsed = orderChanges.safeParse(await req.json());
+    if (!parsed.success) {
+      return NextResponse.json({ success: false, message: "Check the order details." }, { status: 400 });
+    }
+    const { status, paymentStatus, fulfillmentStatus, carrier, trackingNumber, cancellationReason, updatedAt } = parsed.data;
 
-    const { status, paymentStatus, fulfillmentStatus, carrier, trackingNumber, cancellationReason } = body;
-
-    const existingOrder = await db.order.findUnique({
+    const existingOrder = await getDb().order.findUnique({
       where: { id },
-      include: { items: true, shipments: true },
+      select: {
+        orderNumber: true, status: true, paymentStatus: true, fulfillmentStatus: true, updatedAt: true,
+        shipments: {
+          orderBy: { createdAt: "desc" }, take: 1,
+          select: { id: true, carrier: true, trackingNumber: true, shippedAt: true },
+        },
+      },
     });
-
     if (!existingOrder) {
       return NextResponse.json({ success: false, message: "Order not found" }, { status: 404 });
     }
+    if (updatedAt && existingOrder.updatedAt.toISOString() !== updatedAt) return conflict();
 
-    const updated = await db.$transaction(async (tx) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const dataToUpdate: any = {};
-      if (status) dataToUpdate.status = status;
-      if (paymentStatus) dataToUpdate.paymentStatus = paymentStatus;
-      if (fulfillmentStatus) dataToUpdate.fulfillmentStatus = fulfillmentStatus;
-      if (cancellationReason) dataToUpdate.cancellationReason = cancellationReason;
+    const previous = existingOrder.shipments[0];
+    const nextCarrier = carrier ?? previous?.carrier ?? "";
+    const nextTracking = trackingNumber ?? previous?.trackingNumber ?? "";
+    const shipmentChanged = nextCarrier !== (previous?.carrier ?? "") ||
+      nextTracking !== (previous?.trackingNumber ?? "") ||
+      (previous && fulfillmentStatus && fulfillmentStatus !== existingOrder.fulfillmentStatus);
+    const shipment = {
+      carrier: nextCarrier || null,
+      trackingNumber: nextTracking || null,
+      status: (fulfillmentStatus ?? existingOrder.fulfillmentStatus) === "FULFILLED" ? "DELIVERED" : "IN_TRANSIT",
+      shippedAt: previous?.shippedAt ?? new Date(),
+    };
 
+    const updated = await getDb().$transaction(async (tx) => {
+      // Guard against concurrent saves before changing shipment or inventory.
       const orderUpdated = await tx.order.update({
-        where: { id },
-        data: dataToUpdate,
+        where: { id, updatedAt: existingOrder.updatedAt },
+        data: {
+          status, paymentStatus, fulfillmentStatus, cancellationReason,
+          shipments: shipmentChanged
+            ? previous
+              ? { update: { where: { id: previous.id }, data: shipment } }
+              : { create: shipment }
+            : undefined,
+        },
+        select: {
+          id: true, status: true, paymentStatus: true, fulfillmentStatus: true,
+          cancellationReason: true, updatedAt: true,
+        },
       });
 
-      // Handle shipment tracking if provided
-      if (carrier || trackingNumber) {
-        const existingShipment = existingOrder.shipments[0];
-        if (existingShipment) {
-          await tx.shipment.update({
-            where: { id: existingShipment.id },
-            data: {
-              carrier: carrier || existingShipment.carrier,
-              trackingNumber: trackingNumber || existingShipment.trackingNumber,
-              status: fulfillmentStatus === "FULFILLED" ? "DELIVERED" : "IN_TRANSIT",
-              shippedAt: existingShipment.shippedAt || new Date(),
-            },
-          });
-        } else {
-          await tx.shipment.create({
-            data: {
-              orderId: id,
-              carrier: carrier || "Sundar Express",
-              trackingNumber: trackingNumber || `TRK-${Date.now().toString().slice(-6)}`,
-              status: fulfillmentStatus === "FULFILLED" ? "DELIVERED" : "IN_TRANSIT",
-              shippedAt: new Date(),
-            },
-          });
-        }
-      }
-
-      // If status changed to CANCELLED, restock items back into inventory
       if (status === "CANCELLED" && existingOrder.status !== "CANCELLED") {
-        for (const item of existingOrder.items) {
-          if (item.productVariantId) {
-            const variant = await tx.productVariant.findUnique({
-              where: { id: item.productVariantId },
-            });
-            if (variant) {
-              const newStock = variant.stock + item.quantity;
-              await tx.productVariant.update({
-                where: { id: item.productVariantId },
-                data: { stock: newStock },
-              });
-              await tx.inventoryLog.create({
-                data: {
-                  productVariantId: item.productVariantId,
-                  changeQuantity: item.quantity,
-                  previousStock: variant.stock,
-                  newStock,
-                  reason: "RETURN",
-                  notes: `Restocked due to Order ${existingOrder.orderNumber} cancellation`,
-                  createdByAdminId: admin.id,
-                },
-              });
-            }
-          }
+        const items = await tx.orderItem.findMany({
+          where: { orderId: id },
+          select: { productVariantId: true, quantity: true },
+          orderBy: { productVariantId: "asc" },
+        });
+        const logs: Prisma.InventoryLogCreateManyInput[] = [];
+        for (const item of items) {
+          if (!item.productVariantId) continue;
+          const variant = await tx.productVariant.update({
+            where: { id: item.productVariantId },
+            data: { stock: { increment: item.quantity } },
+            select: { stock: true },
+          });
+          logs.push({
+            productVariantId: item.productVariantId,
+            changeQuantity: item.quantity,
+            previousStock: variant.stock - item.quantity,
+            newStock: variant.stock,
+            reason: "RETURN",
+            notes: "Restocked due to Order " + existingOrder.orderNumber + " cancellation",
+            createdByAdminId: admin.id,
+          });
         }
+        if (logs.length) await tx.inventoryLog.createMany({ data: logs });
       }
 
       // Audit Log
@@ -142,12 +159,11 @@ export async function PATCH(
       });
 
       return orderUpdated;
-    });
+    }, { timeout: 15000 });
 
     return NextResponse.json({ success: true, order: updated });
   } catch (err: unknown) {
-    console.error("Order status update error:", err);
-    const errorMsg = err instanceof Error ? err.message : "Failed to update order status";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") return conflict();
+    return apiError(err, "Failed to update order status");
   }
 }

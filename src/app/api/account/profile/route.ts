@@ -1,13 +1,14 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { addressSchema } from "@/lib/validations";
 
 export async function GET() {
   try {
     const user = await requireAuth();
 
-    const fullUser = await db.user.findUnique({
+    const fullUser = await getDb().user.findUnique({
       where: { id: user.id },
       select: {
         id: true,
@@ -22,8 +23,7 @@ export async function GET() {
 
     return NextResponse.json({ success: true, profile: fullUser });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Unauthorized";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 401 });
+    return apiError(err, "Unauthorized");
   }
 }
 
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
 
     if (body.type === "UPDATE_NAME") {
       const { name, phone } = body;
-      const updated = await db.user.update({
+      const updated = await getDb().user.update({
         where: { id: user.id },
         data: { name, phone },
       });
@@ -51,13 +51,13 @@ export async function POST(req: NextRequest) {
       }
 
       if (parsed.data.isDefaultShipping) {
-        await db.address.updateMany({
+        await getDb().address.updateMany({
           where: { userId: user.id },
           data: { isDefaultShipping: false },
         });
       }
 
-      const newAddress = await db.address.create({
+      const newAddress = await getDb().address.create({
         data: {
           ...parsed.data,
           userId: user.id,
@@ -69,7 +69,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: false, message: "Unknown action" }, { status: 400 });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Error updating profile";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Error updating profile");
   }
 }

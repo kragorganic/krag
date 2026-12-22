@@ -5,13 +5,14 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  engineType      = "client"
+  previewFeatures = ["relationJoins"]
 }
 
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
-  passwordHash  String?
   name          String
   phone         String?
   role          String    @default("CUSTOMER") // "CUSTOMER" | "ADMIN"
@@ -183,7 +184,7 @@ model Order {
   taxTotal           Float                @default(0)
   total              Float
   currency           String               @default("NPR")
-  paymentMethod      String               // "ESEWA", "KHALTI", "COD", "TEST_CARD"
+  paymentMethod      String               // "ESEWA", "KHALTI", "COD"
   notes              String?
   cancellationReason String?
 
@@ -220,7 +221,7 @@ model Payment {
   id            String   @id @default(cuid())
   orderId       String
   order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  paymentMethod String   // "ESEWA", "KHALTI", "COD", "TEST_CARD"
+  paymentMethod String   // "ESEWA", "KHALTI", "COD"
   transactionId String?
   amount        Float
   status        String   @default("PENDING") // PENDING, SUCCESS, FAILED, REFUNDED

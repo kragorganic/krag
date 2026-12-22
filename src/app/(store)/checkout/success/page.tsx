@@ -1,7 +1,10 @@
+import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
 import React from "react";
 import Link from "next/link";
 import { CheckCircle2, Truck, Package, ArrowRight, ShieldCheck } from "lucide-react";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import { ClearCartOnMount } from "@/components/cart/ClearCartOnMount";
 
@@ -12,18 +15,17 @@ interface SuccessPageProps {
 export default async function OrderSuccessPage(props: SuccessPageProps) {
   const searchParams = await props.searchParams;
   const orderNumber = typeof searchParams.orderNumber === "string" ? searchParams.orderNumber : null;
-  const method = typeof searchParams.method === "string" ? searchParams.method : null;
-
-  const order = orderNumber
-    ? await db.order.findUnique({
-        where: { orderNumber },
-        include: {
-          items: true,
-          payments: true,
-          shipments: true,
-        },
-      })
-    : null;
+  const checkoutId = (await cookies()).get("krag_checkout")?.value;
+  const user = await getCurrentUser();
+  if (!orderNumber || (!user && !checkoutId)) notFound();
+  const order = await getDb().order.findUnique({
+    where: { orderNumber },
+    include: { items: true },
+  });
+  if (!order || (order.id !== checkoutId && (!user || user.id !== order.userId)) ||
+      order.status === "CANCELLED" || (order.paymentMethod !== "COD" && order.paymentStatus !== "PAID")) {
+    notFound();
+  }
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -44,7 +46,6 @@ export default async function OrderSuccessPage(props: SuccessPageProps) {
           We&apos;ve received your order and our laboratory packaging team will begin preparing your pure botanical supplements.
         </p>
 
-        {order ? (
           <div className="mt-8 text-left bg-[#fbf9f5] border border-[#e6dfd3] rounded-2xl p-6 space-y-6">
             {/* Header info */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e6dfd3] pb-4">
@@ -138,13 +139,6 @@ export default async function OrderSuccessPage(props: SuccessPageProps) {
               </div>
             </div>
           </div>
-        ) : (
-          <div className="mt-6 p-4 bg-[#fbf9f5] rounded-xl text-xs text-[#5c6b64]">
-            {method === "cod"
-              ? "Your Cash on Delivery order is registered. Please have cash ready upon package delivery."
-              : "Your order details have been securely recorded in the system."}
-          </div>
-        )}
 
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
@@ -164,7 +158,7 @@ export default async function OrderSuccessPage(props: SuccessPageProps) {
 
         <div className="mt-8 pt-6 border-t border-[#f3eee3] flex items-center justify-center space-x-2 text-[11px] text-[#85958d]">
           <ShieldCheck className="w-4 h-4 text-[#1b3b2c]" />
-          <span>Confirmation email and dispatch SMS updates are queued for processing.</span>
+          <span>Keep your order reference for delivery enquiries.</span>
         </div>
       </div>
     </div>

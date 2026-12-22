@@ -148,7 +148,7 @@ export function PromotionsManager({ initialDiscounts }: { initialDiscounts: Disc
               <label className="block font-semibold text-[#141716] mb-1">Discount Type *</label>
               <select
                 value={discountType}
-                onChange={(e) => setDiscountType(e.target.value as any)}
+                onChange={(e) => setDiscountType(e.target.value as typeof discountType)}
                 className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
               >
                 <option value="PERCENTAGE">Percentage (%) Off</option>

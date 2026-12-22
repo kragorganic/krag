@@ -1,10 +1,12 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { InventoryManager } from "./InventoryManager";
 
 
 export default async function AdminInventoryPage() {
-  const variants = await db.productVariant.findMany({
+  await requireAdminPage();
+  const variants = await getDb().productVariant.findMany({
     where: { isActive: true },
     orderBy: { stock: "asc" },
     include: {

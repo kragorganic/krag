@@ -1,6 +1,8 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
+import { detailRelations } from "@/lib/order-detail";
 import { OrderDetailManager } from "./OrderDetailManager";
 
 interface OrderDetailPageProps {
@@ -8,21 +10,17 @@ interface OrderDetailPageProps {
 }
 
 export default async function AdminOrderDetailPage(props: OrderDetailPageProps) {
+  await requireAdminPage();
   const { id } = await props.params;
 
-  const order = await db.order.findUnique({
+  const order = await getDb().order.findUnique({
     where: { id },
-    include: {
-      items: true,
-      payments: true,
-      shipments: true,
-      redemptions: { include: { discount: true } },
-    },
+    include: detailRelations,
   });
 
   if (!order) {
     notFound();
   }
 
-  return <OrderDetailManager order={order} />;
+  return <OrderDetailManager key={order.id} order={order} />;
 }

@@ -1,10 +1,12 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { SettingsForm } from "./SettingsForm";
 
 
 export default async function AdminSettingsPage() {
-  const settings = await db.storeSetting.findMany();
+  await requireAdminPage();
+  const settings = await getDb().storeSetting.findMany();
 
   const settingsMap = settings.reduce((acc, s) => {
     acc[s.key] = s.value;

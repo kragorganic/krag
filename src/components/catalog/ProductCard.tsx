@@ -7,6 +7,7 @@ import { Star } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
 export interface ProductCardProps {
+  eager?: boolean;
   product: {
     id: string;
     name: string;
@@ -20,12 +21,12 @@ export interface ProductCardProps {
     isNewArrival?: boolean;
     category?: { name: string; slug: string };
     images: { url: string; altText?: string | null }[];
-    variants?: { id: string; name: string; flavor?: string | null; stock: number }[];
+    variants?: { stock: number }[];
     reviews?: { rating: number }[];
   };
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, eager = false }: ProductCardProps) {
   const primaryImage = product.images[0]?.url || "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=800&q=80";
   const hoverImage = product.images[1]?.url || primaryImage;
 
@@ -33,10 +34,10 @@ export function ProductCard({ product }: ProductCardProps) {
   const reviews = product.reviews || [];
   const avgRating = reviews.length > 0
     ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
-    : "5.0";
+    : "—";
 
   // Stock check across variants
-  const totalStock = product.variants?.reduce((sum, v) => sum + v.stock, 0) ?? 10;
+  const totalStock = product.variants?.reduce((sum, v) => sum + v.stock, 0) ?? 0;
   const isOutOfStock = totalStock <= 0;
 
   // Savings calculation
@@ -48,7 +49,7 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="group relative bg-white border border-[#e6dfd3] rounded-xl overflow-hidden card-hover-lift flex flex-col">
       {/* Badges Overlay */}
-      <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
+      <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-col gap-1.5">
         {isOutOfStock ? (
           <span className="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase bg-[#141716] text-white rounded-md shadow-xs">
             Out of Stock
@@ -78,6 +79,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <Link href={`/products/${product.slug}`} className="relative block aspect-square bg-[#fbf9f5] overflow-hidden">
         <Image
           src={primaryImage}
+          loading={eager ? "eager" : "lazy"}
           alt={product.images[0]?.altText || product.name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -105,12 +107,12 @@ export function ProductCard({ product }: ProductCardProps) {
             <div className="flex items-center space-x-1">
               <Star className="w-3.5 h-3.5 fill-[#c98a3b] text-[#c98a3b]" />
               <span className="font-semibold text-[#141716] text-[11px]">{avgRating}</span>
-              <span className="text-[10px] text-[#85958d]">({reviews.length || 2})</span>
+              <span className="text-[10px] text-[#85958d]">({reviews.length})</span>
             </div>
           </div>
 
           {/* Product Title */}
-          <Link href={`/products/${product.slug}`}>
+          <Link href={`/products/${product.slug}`} className="after:absolute after:inset-0">
             <h3 className="font-serif text-base font-semibold text-[#141716] group-hover:text-[#1b3b2c] transition-colors line-clamp-1">
               {product.name}
             </h3>

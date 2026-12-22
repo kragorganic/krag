@@ -228,7 +228,7 @@ export default function CartPage() {
               <form onSubmit={handleApplyCoupon} className="flex space-x-2">
                 <input
                   type="text"
-                  placeholder="Code (e.g. KRAG10)"
+                  placeholder="Promo code"
                   value={promoCodeInput}
                   onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
                   className="flex-1 px-3 py-2 text-xs bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
@@ -301,7 +301,7 @@ export default function CartPage() {
 
           <div className="pt-2 text-center text-[11px] text-[#85958d] flex items-center justify-center space-x-1.5">
             <ShieldCheck className="w-4 h-4 text-[#1b3b2c]" />
-            <span>Encrypted checkout. Supported: eSewa, Khalti, COD, Sandbox</span>
+            <span>Choose a payment method at checkout.</span>
           </div>
         </div>
       </div>

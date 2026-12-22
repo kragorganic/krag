@@ -19,7 +19,7 @@ export default async function RootLayout({
   const user = await getCurrentUser();
 
   return (
-    <html lang="en" className="h-full">
+    <html lang="en" data-scroll-behavior="smooth" className="h-full">
       <body className="min-h-full font-sans antialiased text-[#141716] bg-[#fbf9f5]">
         <AuthProvider initialUser={user}>
           <CartProvider>

@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
         <section className="space-y-3">
           <h2 className="font-serif text-lg font-bold text-[#141716]">2. Payment Card Security</h2>
           <p>
-            We strictly do not collect, process, or store raw credit/debit card numbers or sensitive banking credentials on our servers. All digital payments (eSewa, Khalti, or card sandbox) are encrypted and routed directly through the respective regulated payment gateway APIs.
+            We strictly do not collect, process, or store raw credit/debit card numbers or sensitive banking credentials on our servers. All digital payments (eSewa or Khalti) are encrypted and routed directly through the respective regulated payment gateway APIs.
           </p>
         </section>
 
@@ -43,7 +43,7 @@ export default function PrivacyPolicyPage() {
         <section className="space-y-3">
           <h2 className="font-serif text-lg font-bold text-[#141716]">4. Contact Our Privacy Officer</h2>
           <p>
-            For any queries, account data export, or deletion requests, please contact our team at: <strong className="text-[#1b3b2c]">kragorganics@gmail.com</strong> (Hotline: +977 9816840755).
+            For any queries, account data export, or deletion requests, please contact our team at: <strong className="text-[#1b3b2c]">kragorganic@gmail.com</strong> (Hotline: +977 9816840755).
           </p>
         </section>
       </div>

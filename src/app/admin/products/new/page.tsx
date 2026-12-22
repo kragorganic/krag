@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Plus, Trash2, ArrowLeft, AlertCircle, Check } from "lucide-react";
+import { Plus, Trash2, ArrowLeft, AlertCircle } from "lucide-react";
 import { slugify } from "@/lib/utils";
 
 interface Category {
@@ -57,7 +57,7 @@ export default function NewProductPage() {
       sku: "PROD-NAT-1KG",
       price: 3500,
       compareAtPrice: 4000,
-      stock: 50,
+      stock: 0,
     },
   ]);
 
@@ -68,15 +68,9 @@ export default function NewProductPage() {
     fetch("/api/admin/products")
       .then((res) => res.json())
       .then((data) => {
-        if (data.products?.length > 0) {
-          // Extract unique categories
-          const catsMap = new Map();
-          data.products.forEach((p: { category: Category }) => {
-            if (p.category) catsMap.set(p.category.id, p.category);
-          });
-          const catsList = Array.from(catsMap.values());
-          setCategories(catsList);
-          if (catsList.length > 0) setCategoryId(catsList[0].id);
+        if (data.categories?.length) {
+          setCategories(data.categories);
+          setCategoryId(data.categories[0].id);
         }
       })
       .catch(() => {});
@@ -109,7 +103,7 @@ export default function NewProductPage() {
         sku: `SKU-${Date.now().toString().slice(-4)}`,
         price: basePrice,
         compareAtPrice: compareAtPrice || null,
-        stock: 25,
+        stock: 0,
       },
     ]);
   };
@@ -349,7 +343,7 @@ export default function NewProductPage() {
                 rows={2}
                 value={allergens}
                 onChange={(e) => setAllergens(e.target.value)}
-                placeholder="Contains Milk. Mark placeholder nutritional information for verification before commercial launch."
+                placeholder="List all allergens shown on the package."
                 className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
               />
             </div>

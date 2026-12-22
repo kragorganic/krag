@@ -1,6 +1,7 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { EditProductForm } from "./EditProductForm";
 
 interface EditProductPageProps {
@@ -8,10 +9,11 @@ interface EditProductPageProps {
 }
 
 export default async function AdminEditProductPage(props: EditProductPageProps) {
+  await requireAdminPage();
   const { id } = await props.params;
 
   const [product, categories] = await Promise.all([
-    db.product.findUnique({
+    getDb().product.findUnique({
       where: { id },
       include: {
         category: true,
@@ -19,7 +21,7 @@ export default async function AdminEditProductPage(props: EditProductPageProps) 
         images: { orderBy: { displayOrder: "asc" } },
       },
     }),
-    db.category.findMany({
+    getDb().category.findMany({
       where: { isActive: true },
       select: { id: true, name: true },
     }),

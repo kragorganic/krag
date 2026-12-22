@@ -1,6 +1,7 @@
-import React from "react";
+import { cache } from "react";
+import { cardSelect } from "@/lib/catalog";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { ProductView } from "@/features/catalog/ProductView";
 import type { Metadata } from "next";
 
@@ -9,13 +10,37 @@ interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
+const getProduct = cache((slug: string) =>
+  getDb().product.findUnique({
+    where: { slug, isActive: true },
+    include: {
+      category: {
+        select: {
+          name: true, slug: true,
+          products: {
+            where: { isActive: true, slug: { not: slug } },
+            take: 4,
+            select: cardSelect,
+          },
+        },
+      },
+      images: { orderBy: { displayOrder: "asc" } },
+      variants: {
+        where: { isActive: true },
+        orderBy: { price: "asc" },
+      },
+      reviews: {
+        where: { isApproved: true },
+        orderBy: { createdAt: "desc" },
+      },
+    },
+  })
+);
+
 export async function generateMetadata(props: ProductPageProps): Promise<Metadata> {
   const { slug } = await props.params;
 
-  const product = await db.product.findUnique({
-    where: { slug },
-    select: { name: true, subtitle: true, description: true },
-  });
+  const product = await getProduct(slug);
 
   if (!product) {
     return { title: "Product Not Found | Krag Organic" };
@@ -30,41 +55,12 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
 export default async function ProductDetailPage(props: ProductPageProps) {
   const { slug } = await props.params;
 
-  const product = await db.product.findUnique({
-    where: { slug, isActive: true },
-    include: {
-      category: true,
-      images: { orderBy: { displayOrder: "asc" } },
-      variants: {
-        where: { isActive: true },
-        orderBy: { price: "asc" },
-      },
-      reviews: {
-        where: { isApproved: true },
-        orderBy: { createdAt: "desc" },
-      },
-    },
-  });
+  const product = await getProduct(slug);
 
   if (!product) {
     notFound();
   }
 
-  // Fetch 4 related products in the same category or overall
-  const relatedProducts = await db.product.findMany({
-    where: {
-      categoryId: product.categoryId,
-      id: { not: product.id },
-      isActive: true,
-    },
-    take: 4,
-    include: {
-      category: true,
-      images: true,
-      variants: true,
-      reviews: true,
-    },
-  });
-
-  return <ProductView product={product} relatedProducts={relatedProducts} />;
+  const { products: relatedProducts, ...category } = product.category;
+  return <ProductView key={product.id} product={{ ...product, category }} relatedProducts={relatedProducts} />;
 }

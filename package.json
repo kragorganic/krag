@@ -4,43 +4,55 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-env.mjs --vercel && prisma generate && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
     "seed": "tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "check:env": "node scripts/check-env.mjs",
+    "cf:prepare": "node scripts/prepare-cloudflare.mjs",
+    "cf:build": "node scripts/check-env.mjs --cloudflare && opennextjs-cloudflare build && node scripts/check-worker.mjs",
+    "cf:db-check": "tsx scripts/check-database.ts",
+    "cf:preview": "wrangler dev --local",
+    "cf:check": "wrangler deploy --dry-run --secrets-file .dev.vars",
+    "cf:deploy": "npm run cf:build && wrangler deploy --secrets-file .dev.vars"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.4.1",
+    "@opennextjs/cloudflare": "1.21.1",
+    "@prisma/adapter-pg": "6.19.0",
+    "@prisma/client": "6.19.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
-    "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "jose": "^6.2.13",
     "lucide-react": "^1.64.0",
-    "next": "16.4.3",
+    "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tailwind-merge": "^3.7.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@netlify/plugin-nextjs": "^5.16.5",
     "@tailwindcss/turbopack": "^4",
-    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.20.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
-    "prisma": "^6.4.1",
+    "eslint-config-next": "16.5.3",
+    "prisma": "6.19.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "wrangler": "4.176.0"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

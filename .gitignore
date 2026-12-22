@@ -35,11 +35,7 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env*
 !.env.example
 
 # Temporary user assets folder
@@ -47,6 +43,12 @@ New folder/
 
 # vercel
 .vercel
+
+# Cloudflare build, local secrets and deployment staging
+.wrangler/
+.open-next/
+.dev.vars*
+.cloudflare-deploy/
 
 # typescript
 *.tsbuildinfo

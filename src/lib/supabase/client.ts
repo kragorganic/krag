@@ -1,14 +1,9 @@
 import { createBrowserClient } from "@supabase/ssr";
+import { supabaseConfig } from "./config";
 
-export function isSupabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  return Boolean(url && key && !key.includes("your-supabase-anon-key") && !key.includes("placeholder"));
-}
+export { isSupabaseConfigured } from "./config";
 
 export function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://lkbsojfpwxmrqzfgwuux.supabase.co";
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-anon-key";
-
+  const { url, key } = supabaseConfig();
   return createBrowserClient(url, key);
 }

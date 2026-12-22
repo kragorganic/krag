@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { loginSchema, registerSchema, checkoutSchema, productSchema, discountSchema } from "../src/lib/validations";
+import { loginSchema, checkoutSchema, productSchema, discountSchema } from "../src/lib/validations";
 
 describe("Input Validation & Integrity Schemas", () => {
   it("validates login credentials correctly", () => {

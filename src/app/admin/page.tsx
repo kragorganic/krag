@@ -1,6 +1,7 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { formatPrice, formatDate } from "@/lib/utils";
 import {
   DollarSign,
@@ -14,41 +15,39 @@ import {
 
 
 export default async function AdminOverviewPage() {
-  const [
-    totalOrders,
-    totalCustomers,
-    totalProducts,
-    paidOrders,
-    lowStockVariants,
-    recentOrders,
-    recentAuditLogs,
-  ] = await Promise.all([
-    db.order.count(),
-    db.user.count({ where: { role: "CUSTOMER" } }),
-    db.product.count({ where: { isActive: true } }),
-    db.order.findMany({
-      where: { paymentStatus: "PAID" },
-      select: { total: true },
-    }),
-    db.productVariant.findMany({
+  await requireAdminPage();
+  const [[totals], lowStockVariants, recentOrders, recentAuditLogs] = await Promise.all([
+    getDb().$queryRaw<{
+      totalOrders: number; totalCustomers: number; totalProducts: number; totalRevenue: number;
+    }[]>`
+      SELECT COUNT(*)::int AS "totalOrders",
+        COALESCE(SUM(total) FILTER (WHERE "paymentStatus" = 'PAID'), 0) AS "totalRevenue",
+        (SELECT COUNT(*)::int FROM "User" WHERE role = 'CUSTOMER') AS "totalCustomers",
+        (SELECT COUNT(*)::int FROM "Product" WHERE "isActive") AS "totalProducts"
+      FROM "Order"
+    `,
+    getDb().productVariant.findMany({
       where: { stock: { lte: 20 }, isActive: true },
-      include: { product: { select: { name: true, slug: true } } },
+      select: { id: true, name: true, sku: true, stock: true, product: { select: { name: true } } },
       take: 6,
       orderBy: { stock: "asc" },
     }),
-    db.order.findMany({
+    getDb().order.findMany({
       take: 6,
       orderBy: { createdAt: "desc" },
-      include: { items: true, payments: true },
+      select: {
+        id: true, orderNumber: true, guestName: true, guestEmail: true,
+        total: true, status: true, paymentStatus: true, paymentMethod: true,
+      },
     }),
-    db.auditLog.findMany({
+    getDb().auditLog.findMany({
       take: 5,
       orderBy: { createdAt: "desc" },
-      include: { admin: { select: { name: true, email: true } } },
+      select: { id: true, action: true, details: true, createdAt: true, admin: { select: { name: true } } },
     }),
   ]);
 
-  const totalRevenue = paidOrders.reduce((sum, o) => sum + o.total, 0);
+  const { totalOrders, totalCustomers, totalProducts, totalRevenue } = totals;
 
   return (
     <div className="space-y-8">

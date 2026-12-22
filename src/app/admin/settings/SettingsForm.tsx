@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Settings, Check, AlertCircle, ShieldCheck, Lock } from "lucide-react";
+import { Check, AlertCircle, ShieldCheck, Lock } from "lucide-react";
 
 interface SettingsFormProps {
   initialSettings: Record<string, string>;
@@ -13,13 +13,13 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
 
   const [storeName, setStoreName] = useState(initialSettings["store_name"] || "Krag Organic");
   const [storeTagline, setStoreTagline] = useState(initialSettings["store_tagline"] || "Pure botanical sports nutrition & clean supplements");
-  const [storeEmail, setStoreEmail] = useState(initialSettings["store_email"] || "kragorganics@gmail.com");
+  const [storeEmail, setStoreEmail] = useState(initialSettings["store_email"] || "kragorganic@gmail.com");
   const [storePhone, setStorePhone] = useState(initialSettings["store_phone"] || "+977 9816840755");
   const [storeAddress, setStoreAddress] = useState(initialSettings["store_address"] || "Kathmandu Valley, Nepal");
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(initialSettings["free_shipping_threshold"] || "3500");
   const [standardShippingFee, setStandardShippingFee] = useState(initialSettings["standard_shipping_fee"] || "150");
   const [expressShippingFee, setExpressShippingFee] = useState(initialSettings["express_shipping_fee"] || "300");
-  const [announcementBar, setAnnouncementBar] = useState(initialSettings["announcement_bar"] || "Sample Store Preview: Free Delivery across Nepal on orders over Rs. 3,500");
+  const [announcementBar, setAnnouncementBar] = useState(initialSettings["announcement_bar"] || "Free Delivery across Nepal on orders over Rs. 3,500");
 
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
@@ -247,10 +247,10 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                 Support &amp; Contact
               </span>
               <a
-                href="mailto:kragorganics@gmail.com"
+                href="mailto:kragorganic@gmail.com"
                 className="text-xs font-bold text-[#1b3b2c] hover:underline mt-0.5 block"
               >
-                kragorganics@gmail.com
+                kragorganic@gmail.com
               </a>
             </div>
             <span className="text-[10px] text-[#85958d] font-mono bg-[#f4f1ea] px-2 py-0.5 rounded border border-[#e6dfd3]">

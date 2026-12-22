@@ -1,50 +1,15 @@
-import React from "react";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { cardSelect } from "@/lib/catalog";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ShieldCheck, Leaf, Sparkles, Award, Zap } from "lucide-react";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { HomeSectionScroll } from "@/components/layout/HomeSectionScroll";
 
 
-export default async function HomePage() {
-  // Fetch data in parallel
-  const [categories, featuredProducts, bestsellers, newArrivals] = await Promise.all([
-    db.category.findMany({
-      where: { isActive: true },
-      orderBy: { displayOrder: "asc" },
-    }),
-    db.product.findMany({
-      where: { isActive: true, isFeatured: true },
-      take: 4,
-      include: {
-        category: true,
-        images: true,
-        variants: true,
-        reviews: true,
-      },
-    }),
-    db.product.findMany({
-      where: { isActive: true, isBestseller: true },
-      take: 4,
-      include: {
-        category: true,
-        images: true,
-        variants: true,
-        reviews: true,
-      },
-    }),
-    db.product.findMany({
-      where: { isActive: true, isNewArrival: true },
-      take: 4,
-      include: {
-        category: true,
-        images: true,
-        variants: true,
-        reviews: true,
-      },
-    }),
-  ]);
-
+export default function HomePage() {
   return (
     <div className="space-y-20 pb-20">
       {/* Hero Section */}
@@ -115,12 +80,12 @@ export default async function HomePage() {
                 <span>Made in Nepal</span>
               </div>
 
-              <div className="relative aspect-[4/5] sm:aspect-square max-w-md mx-auto rounded-3xl overflow-hidden border-2 border-[#2d5c44] shadow-2xl bg-[#0f2018] group">
+              <Link href="/products/prokam-chocolate-drink-pre-mix" className="block relative aspect-[4/5] sm:aspect-square max-w-md mx-auto rounded-3xl overflow-hidden border-2 border-[#2d5c44] shadow-2xl bg-[#0f2018] group">
                 <Image
-                  src="/images/prokam.jpeg"
+                  src="/images/Prokam.jpeg"
                   alt="PROKAM All-Natural Chocolate Drink Pre-Mix and Protein"
                   fill
-                  priority
+                  loading="eager"
                   sizes="(max-width: 768px) 100vw, 500px"
                   className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
@@ -143,12 +108,42 @@ export default async function HomePage() {
                     Nourishing Everyday The Natural Way &bull; Rich Chocolate Flavour
                   </p>
                 </div>
-              </div>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
+      <Suspense fallback={<p role="status" className="py-12 text-center">Loading the catalog…</p>}>
+        <HomeCatalog />
+      </Suspense>
+    </div>
+  );
+}
+
+async function HomeCatalog() {
+  await connection();
+  const [categories, products] = await Promise.all([
+    getDb().category.findMany({
+      where: { isActive: true },
+      orderBy: { displayOrder: "asc" },
+    }),
+    getDb().product.findMany({
+      where: {
+        isActive: true,
+        OR: [{ isFeatured: true }, { isBestseller: true }, { isNewArrival: true }],
+      },
+      orderBy: { createdAt: "desc" },
+      select: cardSelect,
+    }),
+  ]);
+  const featuredProducts = products.filter(p => p.isFeatured).slice(0, 4);
+  const bestsellers = products.filter(p => p.isBestseller).slice(0, 4);
+  const newArrivals = products.filter(p => p.isNewArrival).slice(0, 4);
+
+  return (
+    <>
+      <HomeSectionScroll />
       {/* Categories Showcase */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
@@ -337,7 +332,7 @@ export default async function HomePage() {
             </h2>
           </div>
           <Link
-            href="/products"
+            href="/products?collection=bestsellers"
             className="mt-3 sm:mt-0 text-sm font-semibold text-[#1b3b2c] hover:text-[#25513d] flex items-center space-x-1"
           >
             <span>View all bestsellers</span>
@@ -393,83 +388,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Customer Testimonials (Clearly marked as Sample Content per guidelines) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs uppercase tracking-widest font-bold text-[#8c571e]">
-            Community Experiences
-          </span>
-          <h2 className="font-serif text-3xl font-bold text-[#141716] mt-1">
-            Voices from the Field
-          </h2>
-          <p className="text-xs text-[#5c6b64] mt-2 italic">
-            *Customer feedback below represents sample illustrative content for this store preview.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-white p-7 rounded-xl border border-[#e6dfd3] shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex text-[#c98a3b] mb-3">
-                {"★".repeat(5)}
-              </div>
-              <p className="text-xs sm:text-sm text-[#2b322f] italic leading-relaxed">
-                &ldquo;Switching to Krag Grass-Fed Whey was night and day for my digestion. No bloat after heavy squat sessions, and the bourbon vanilla tastes like genuine vanilla bean rather than artificial chemical powder.&rdquo;
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[#f3eee3] flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-xs text-[#141716]">Rohan Shrestha</p>
-                <p className="text-[10px] text-[#5c6b64]">CrossFit Athlete, Kathmandu</p>
-              </div>
-              <span className="text-[10px] font-semibold text-[#1b3b2c] bg-[#e8f0eb] px-2 py-0.5 rounded">
-                Sample Purchaser
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-white p-7 rounded-xl border border-[#e6dfd3] shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex text-[#c98a3b] mb-3">
-                {"★".repeat(5)}
-              </div>
-              <p className="text-xs sm:text-sm text-[#2b322f] italic leading-relaxed">
-                &ldquo;The 200-mesh micronized creatine dissolves completely in water with zero leftover sludge at the bottom of the glass. Noticed significant improvements in high-rep power endurance.&rdquo;
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[#f3eee3] flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-xs text-[#141716]">Dr. Maya Basnet</p>
-                <p className="text-[10px] text-[#5c6b64]">Sports Physiotherapist, Pokhara</p>
-              </div>
-              <span className="text-[10px] font-semibold text-[#1b3b2c] bg-[#e8f0eb] px-2 py-0.5 rounded">
-                Sample Purchaser
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-white p-7 rounded-xl border border-[#e6dfd3] shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex text-[#c98a3b] mb-3">
-                {"★".repeat(5)}
-              </div>
-              <p className="text-xs sm:text-sm text-[#2b322f] italic leading-relaxed">
-                &ldquo;Their Himalayan Shilajit resin is legitimate quality. The earthy mineral aroma, high fulvic profile, and smooth morning stamina boost make it my staple daily morning protocol.&rdquo;
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[#f3eee3] flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-xs text-[#141716]">Aayush Gautam</p>
-                <p className="text-[10px] text-[#5c6b64]">Mountain Trail Runner</p>
-              </div>
-              <span className="text-[10px] font-semibold text-[#1b3b2c] bg-[#e8f0eb] px-2 py-0.5 rounded">
-                Sample Purchaser
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* New Arrivals Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
@@ -482,7 +400,7 @@ export default async function HomePage() {
             </h2>
           </div>
           <Link
-            href="/products"
+            href="/products?collection=new"
             className="mt-3 sm:mt-0 text-sm font-semibold text-[#1b3b2c] hover:text-[#25513d] flex items-center space-x-1"
           >
             <span>Explore all new items</span>
@@ -496,6 +414,6 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
-    </div>
+    </>
   );
 }

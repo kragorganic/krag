@@ -52,7 +52,7 @@ function RegisterForm() {
     setErrorMessage("");
     if (!isSupabaseConfigured()) {
       setErrorMessage(
-        "Supabase credentials are not fully configured. Please set NEXT_PUBLIC_SUPABASE_ANON_KEY in your .env file."
+        "Sign-in is temporarily unavailable. Please try again later."
       );
       return;
     }
@@ -87,94 +87,54 @@ function RegisterForm() {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // 1. If Supabase is configured, use Supabase Auth with email verification
-    if (isSupabaseConfigured()) {
-      try {
-        const supabase = createClient();
-        const origin = window.location.origin;
-
-        const { data, error } = await supabase.auth.signUp({
-          email: normalizedEmail,
-          password,
-          options: {
-            data: {
-              full_name: name.trim(),
-              phone: phone.trim() || null,
-            },
-            emailRedirectTo: `${origin}/auth/callback`,
-          },
-        });
-
-        if (error) {
-          setErrorMessage(error.message);
-          setIsLoading(false);
-          return;
-        }
-
-        // If email confirmation is enabled (standard in Supabase)
-        if (data.user && !data.session) {
-          setVerificationSent(true);
-          setIsLoading(false);
-          setResendCooldown(60);
-
-          const interval = setInterval(() => {
-            setResendCooldown((prev) => {
-              if (prev <= 1) {
-                clearInterval(interval);
-                return 0;
-              }
-              return prev - 1;
-            });
-          }, 1000);
-          return;
-        }
-
-        // If auto-confirmed on Supabase project (session exists immediately)
-        if (data.session) {
-          const syncRes = await fetch("/api/auth/supabase-sync", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: normalizedEmail,
-              name: name.trim(),
-              phone: phone.trim() || null,
-            }),
-          });
-
-          const syncData = await syncRes.json();
-          if (syncData.success) {
-            login("", syncData.user);
-            router.push("/account/orders");
-            return;
-          }
-        }
-      } catch {
-        setErrorMessage("An unexpected error occurred during signup. Please try again.");
-        setIsLoading(false);
-        return;
-      }
-    }
-
-    // 2. Direct fallback registration if Supabase is not configured
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email: normalizedEmail, phone, password }),
+      const supabase = createClient();
+      const origin = window.location.origin;
+
+      const { data, error } = await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+          data: {
+            full_name: name.trim(),
+            phone: phone.trim() || null,
+          },
+          emailRedirectTo: `${origin}/auth/callback`,
+        },
       });
 
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        setErrorMessage(data.message || "Failed to create account. Please check your details.");
+      if (error) {
+        setErrorMessage(error.message);
         setIsLoading(false);
         return;
       }
 
-      login("", data.user);
-      router.push("/account/orders");
+      // If email confirmation is enabled (standard in Supabase)
+      if (data.user && !data.session) {
+        setVerificationSent(true);
+        setIsLoading(false);
+        setResendCooldown(60);
+
+        const interval = setInterval(() => {
+          setResendCooldown((prev) => {
+            if (prev <= 1) {
+              clearInterval(interval);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return;
+      }
+
+      if (!data.session) throw new Error("No session");
+      const syncRes = await fetch("/api/auth/supabase-sync", { method: "POST" });
+      const syncData = await syncRes.json();
+      if (!syncRes.ok || !syncData.success) throw new Error("Session unavailable");
+      login("", syncData.user);
+      router.push(syncData.user.role === "ADMIN" ? "/admin" : "/account/orders");
     } catch {
-      setErrorMessage("Network error occurred during registration. Please try again.");
+      setErrorMessage("Could not finish registration. Please try signing in again.");
       setIsLoading(false);
     }
   };
@@ -269,30 +229,33 @@ function RegisterForm() {
           </div>
         ) : (
           <>
-            {/* Google Sign-Up Button */}
-            <button
-              type="button"
-              onClick={handleGoogleSignUp}
-              disabled={isGoogleLoading || isLoading}
-              className="w-full py-2.5 px-4 bg-white hover:bg-[#fbf9f5] text-[#141716] font-semibold text-xs border border-[#d8d0c2] rounded-lg transition-colors flex items-center justify-center space-x-2.5 shadow-2xs disabled:opacity-60 cursor-pointer"
-            >
-              {isGoogleLoading ? (
-                <span className="inline-block w-4 h-4 border-2 border-[#1b3b2c] border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <GoogleIcon className="w-4 h-4" />
-              )}
-              <span>{isGoogleLoading ? "Connecting to Google..." : "Sign up with Google"}</span>
-            </button>
+            {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleGoogleSignUp}
+                  disabled={isGoogleLoading || isLoading}
+                  className="w-full py-2.5 px-4 bg-white hover:bg-[#fbf9f5] text-[#141716] font-semibold text-xs border border-[#d8d0c2] rounded-lg transition-colors flex items-center justify-center space-x-2.5 shadow-2xs disabled:opacity-60 cursor-pointer"
+                >
+                  {isGoogleLoading ? (
+                    <span className="inline-block w-4 h-4 border-2 border-[#1b3b2c] border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <GoogleIcon className="w-4 h-4" />
+                  )}
+                  <span>{isGoogleLoading ? "Connecting to Google..." : "Sign up with Google"}</span>
+                </button>
 
-            {/* Divider */}
-            <div className="relative my-6 text-center">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-[#e6dfd3]" />
-              </div>
-              <span className="relative bg-white px-3 text-[11px] font-medium text-[#85958d] uppercase tracking-wider">
-                or register with email
-              </span>
-            </div>
+                {/* Divider */}
+                <div className="relative my-6 text-center">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-[#e6dfd3]" />
+                  </div>
+                  <span className="relative bg-white px-3 text-[11px] font-medium text-[#85958d] uppercase tracking-wider">
+                    or register with email
+                  </span>
+                </div>
+              </>
+            )}
 
             {/* Registration Form */}
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">

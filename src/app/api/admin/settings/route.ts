@@ -1,10 +1,12 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export async function GET() {
   try {
-    const settings = await db.storeSetting.findMany({
+    await requireAdmin();
+    const settings = await getDb().storeSetting.findMany({
       orderBy: { key: "asc" },
     });
 
@@ -15,8 +17,7 @@ export async function GET() {
 
     return NextResponse.json({ success: true, settings: settingsMap, raw: settings });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to load store settings";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to load store settings");
   }
 }
 
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
         continue;
       }
 
-      await db.storeSetting.upsert({
+      await getDb().storeSetting.upsert({
         where: { key: item.key },
         update: { value: String(item.value) },
         create: {
@@ -58,7 +59,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    await db.auditLog.create({
+    await getDb().auditLog.create({
       data: {
         adminId: admin.id,
         action: "UPDATE_STORE_SETTINGS",
@@ -69,7 +70,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, message: "Settings saved successfully" });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to save settings";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to save settings");
   }
 }

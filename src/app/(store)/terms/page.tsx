@@ -27,7 +27,7 @@ export default function TermsOfServicePage() {
             Content on this website is for informational and educational purposes only. Products sold here are not intended to diagnose, treat, cure, or prevent any disease. Always consult a qualified medical physician or registered sports dietitian before beginning any new supplementation protocol, particularly if you are pregnant, nursing, or have a pre-existing medical condition.
           </p>
           <p className="text-xs text-[#85958d] italic">
-            *Notice: Sample store data and placeholder nutritional facts are provided for technical demonstration and require physical laboratory verification before commercial manufacture.
+            Nutritional information is provisional. Check the product label for ingredients and allergen information.
           </p>
         </section>
 

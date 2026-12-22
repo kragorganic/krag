@@ -11,7 +11,7 @@ export interface PaymentInitiateParams {
 
 export interface PaymentInitiateResult {
   success: boolean;
-  paymentMethod: "ESEWA" | "KHALTI" | "COD" | "TEST_CARD";
+  paymentMethod: "ESEWA" | "KHALTI" | "COD";
   redirectUrl?: string;
   formData?: Record<string, string>;
   formActionUrl?: string;

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { formatPrice, formatDate } from "@/lib/utils";
-import { Search, UserCheck } from "lucide-react";
+import { Search } from "lucide-react";
 
 interface CustomerItem {
   id: string;

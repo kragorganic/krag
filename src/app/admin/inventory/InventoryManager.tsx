@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Boxes, PlusCircle, AlertTriangle, Check, AlertCircle } from "lucide-react";
+import { Check, AlertCircle } from "lucide-react";
 
 interface VariantRow {
   id: string;
@@ -211,7 +211,7 @@ export function InventoryManager({ initialVariants }: { initialVariants: Variant
                 <label className="block font-semibold text-[#141716] mb-1">Reason for Adjustment</label>
                 <select
                   value={reason}
-                  onChange={(e) => setReason(e.target.value as any)}
+                  onChange={(e) => setReason(e.target.value as typeof reason)}
                   className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
                 >
                   <option value="RESTOCK">Restock (Received Batch from Laboratory)</option>

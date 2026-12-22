@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -12,16 +12,40 @@ export function Navbar() {
   const router = useRouter();
   const { itemCount, setIsCartDrawerOpen } = useCart();
   const { user, logout } = useAuth();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [panel, setPanel] = useState<"menu" | "search" | "account" | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const mobileMenuOpen = panel === "menu";
+  const searchOpen = panel === "search";
+  const accountDropdownOpen = panel === "account";
+
+  useEffect(() => {
+    if (!panel) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setPanel(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPanel(null);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [panel]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      router.push(`/products?q=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchOpen(false);
+      const url = `/products?q=${encodeURIComponent(searchQuery.trim())}`;
+      if (window.location.pathname === "/products") {
+        window.history.pushState(null, "", url);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        router.push(url);
+      }
+      setPanel(null);
     }
   };
 
@@ -29,20 +53,24 @@ export function Navbar() {
     <>
       {/* Top Announcement Bar */}
       <div className="bg-[#12281e] text-[#f2f7f4] text-xs py-2 px-4 text-center font-medium tracking-wide flex items-center justify-center space-x-2">
-        <span>Sample Store Preview: Free Delivery across Nepal over Rs. 3,500</span>
-        <span className="hidden md:inline text-[#dcb36d]">|</span>
-        <span className="hidden md:inline text-[#fbf3e5]">Use code <strong className="text-[#dcb36d]">KRAG10</strong> for 10% off</span>
+        <span>Free standard delivery across Nepal on orders of Rs. 3,500 or more</span>
       </div>
 
       {/* Main Navigation */}
-      <header className="sticky top-0 z-40 bg-[#fbf9f5]/95 backdrop-blur-md border-b border-[#e6dfd3] transition-all">
+      <header
+        ref={header}
+        onClick={event => {
+          if ((event.target as Element).closest("a")) setPanel(null);
+        }}
+        className="sticky top-0 z-40 bg-[#fbf9f5]/95 backdrop-blur-md border-b border-[#e6dfd3] transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {/* Mobile menu trigger */}
             <div className="flex items-center lg:hidden">
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                onClick={() => setPanel(mobileMenuOpen ? null : "menu")}
+                aria-expanded={mobileMenuOpen}
                 className="p-2 text-[#141716] hover:text-[#1b3b2c] focus:outline-none"
                 aria-label="Toggle Navigation Menu"
               >
@@ -104,7 +132,8 @@ export function Navbar() {
               {/* Search Toggle */}
               <button
                 type="button"
-                onClick={() => setSearchOpen(!searchOpen)}
+                onClick={() => setPanel(searchOpen ? null : "search")}
+                aria-expanded={searchOpen}
                 className="p-2 text-[#2b322f] hover:text-[#1b3b2c] hover:bg-[#f3eee3] rounded-full transition-colors"
                 aria-label="Search Catalog"
               >
@@ -115,7 +144,8 @@ export function Navbar() {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setAccountDropdownOpen(!accountDropdownOpen)}
+                  onClick={() => setPanel(accountDropdownOpen ? null : "account")}
+                  aria-expanded={accountDropdownOpen}
                   className="p-2 text-[#2b322f] hover:text-[#1b3b2c] hover:bg-[#f3eee3] rounded-full transition-colors flex items-center space-x-1"
                   aria-label="Account Settings"
                 >
@@ -142,7 +172,6 @@ export function Navbar() {
                         {user.role === "ADMIN" && (
                           <Link
                             href="/admin"
-                            onClick={() => setAccountDropdownOpen(false)}
                             className="flex items-center space-x-2 px-4 py-2.5 text-[#1b3b2c] hover:bg-[#f2f7f4] font-medium"
                           >
                             <ShieldAlert className="w-4 h-4 text-[#1b3b2c]" />
@@ -152,14 +181,12 @@ export function Navbar() {
 
                         <Link
                           href="/account/orders"
-                          onClick={() => setAccountDropdownOpen(false)}
                           className="block px-4 py-2 text-[#1e2321] hover:bg-[#f8f6f0]"
                         >
                           My Orders
                         </Link>
                         <Link
                           href="/account/profile"
-                          onClick={() => setAccountDropdownOpen(false)}
                           className="block px-4 py-2 text-[#1e2321] hover:bg-[#f8f6f0]"
                         >
                           Profile & Addresses
@@ -168,7 +195,7 @@ export function Navbar() {
                         <button
                           type="button"
                           onClick={() => {
-                            setAccountDropdownOpen(false);
+                            setPanel(null);
                             logout();
                           }}
                           className="w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50 font-medium"
@@ -183,14 +210,12 @@ export function Navbar() {
                         </div>
                         <Link
                           href="/login"
-                          onClick={() => setAccountDropdownOpen(false)}
                           className="block px-4 py-2.5 text-[#141716] font-medium hover:bg-[#f8f6f0]"
                         >
                           Sign In
                         </Link>
                         <Link
                           href="/register"
-                          onClick={() => setAccountDropdownOpen(false)}
                           className="block px-4 py-2 text-[#1b3b2c] hover:bg-[#f8f6f0]"
                         >
                           Create Free Account
@@ -204,7 +229,7 @@ export function Navbar() {
               {/* Cart Drawer Button */}
               <button
                 type="button"
-                onClick={() => setIsCartDrawerOpen(true)}
+                onClick={() => { setPanel(null); setIsCartDrawerOpen(true); }}
                 className="relative p-2.5 bg-[#1b3b2c] text-[#fbf9f5] hover:bg-[#25513d] rounded-full transition-all shadow-sm"
                 aria-label="Open Shopping Cart"
               >
@@ -242,7 +267,8 @@ export function Navbar() {
               </button>
               <button
                 type="button"
-                onClick={() => setSearchOpen(false)}
+                onClick={() => setPanel(null)}
+                aria-label="Close search"
                 className="p-2 text-[#5c6b64] hover:text-[#141716]"
               >
                 <X className="w-5 h-5" />
@@ -253,52 +279,45 @@ export function Navbar() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#e6dfd3] bg-[#fbf9f5] px-4 pt-3 pb-6 space-y-2">
+          <div className="lg:hidden max-h-[calc(100dvh-7rem)] overflow-y-auto border-t border-[#e6dfd3] bg-[#fbf9f5] px-4 pt-3 pb-6 space-y-2">
             <Link
               href="/products"
-              onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-base font-medium text-[#141716] hover:bg-[#f3eee3] rounded-lg"
             >
               All Supplements
             </Link>
             <Link
               href="/products?category=protein-powder"
-              onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-base font-medium text-[#1e2321] hover:bg-[#f3eee3] rounded-lg"
             >
               Protein Powders
             </Link>
             <Link
               href="/products?category=creatine"
-              onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-base font-medium text-[#1e2321] hover:bg-[#f3eee3] rounded-lg"
             >
               Creatine & Strength
             </Link>
             <Link
               href="/products?category=pre-workout"
-              onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-base font-medium text-[#1e2321] hover:bg-[#f3eee3] rounded-lg"
             >
               Pre-Workout & Focus
             </Link>
             <Link
               href="/products?category=recovery"
-              onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-base font-medium text-[#1e2321] hover:bg-[#f3eee3] rounded-lg"
             >
               Recovery & Hydration
             </Link>
             <Link
               href="/products?category=wellness"
-              onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-base font-medium text-[#1e2321] hover:bg-[#f3eee3] rounded-lg"
             >
               Daily Wellness & Shilajit
             </Link>
             <Link
               href="/#our-standards"
-              onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 text-base font-medium text-[#5c6b64] hover:bg-[#f3eee3] rounded-lg"
             >
               Our Quality Standards
@@ -311,7 +330,6 @@ export function Navbar() {
                   {user.role === "ADMIN" && (
                     <Link
                       href="/admin"
-                      onClick={() => setMobileMenuOpen(false)}
                       className="block px-3 py-2 text-[#1b3b2c] font-semibold bg-[#e8f0eb] rounded-lg"
                     >
                       Admin Dashboard
@@ -319,7 +337,6 @@ export function Navbar() {
                   )}
                   <Link
                     href="/account/orders"
-                    onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 text-sm text-[#141716] hover:bg-[#f3eee3] rounded-lg"
                   >
                     My Orders
@@ -327,7 +344,7 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => {
-                      setMobileMenuOpen(false);
+                      setPanel(null);
                       logout();
                     }}
                     className="w-full text-left px-3 py-2 text-sm text-rose-700 hover:bg-rose-50 rounded-lg"
@@ -339,14 +356,12 @@ export function Navbar() {
                 <div className="flex space-x-3 pt-2">
                   <Link
                     href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
                     className="flex-1 text-center py-2 text-sm font-semibold text-[#1b3b2c] border border-[#1b3b2c] rounded-lg"
                   >
                     Sign In
                   </Link>
                   <Link
                     href="/register"
-                    onClick={() => setMobileMenuOpen(false)}
                     className="flex-1 text-center py-2 text-sm font-semibold text-white bg-[#1b3b2c] rounded-lg"
                   >
                     Register

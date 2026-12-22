@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { formatPrice, formatDate } from "@/lib/utils";
-import { Search, Filter, Eye } from "lucide-react";
+import { Search } from "lucide-react";
 
 interface OrderRow {
   id: string;
@@ -11,18 +11,16 @@ interface OrderRow {
   guestName?: string | null;
   guestEmail?: string | null;
   shippingCity: string;
-  shippingState: string;
   total: number;
   status: string;
   paymentStatus: string;
   fulfillmentStatus: string;
   paymentMethod: string;
   createdAt: string | Date;
-  items: { id: string; quantity: number }[];
 }
 
 export function OrdersTable({ initialOrders }: { initialOrders: OrderRow[] }) {
-  const [orders] = useState<OrderRow[]>(initialOrders);
+  const orders = initialOrders;
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [paymentFilter, setPaymentFilter] = useState("ALL");

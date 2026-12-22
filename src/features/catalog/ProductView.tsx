@@ -52,7 +52,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
-    product.variants[0]?.id || ""
+    product.variants.find((v: Variant) => v.stock > 0)?.id || product.variants[0]?.id || ""
   );
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<"overview" | "ingredients" | "usage" | "reviews">("overview");
@@ -145,7 +145,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
 
   const avgRating = reviewsList.length > 0
     ? (reviewsList.reduce((acc, r) => acc + r.rating, 0) / reviewsList.length).toFixed(1)
-    : "5.0";
+    : "—";
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
@@ -244,7 +244,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
               </div>
               <span className="font-bold text-xs text-[#141716]">{avgRating}</span>
               <span className="text-xs text-[#5c6b64]">
-                ({reviewsList.length} verified sample reviews)
+                ({reviewsList.length} reviews)
               </span>
             </div>
           </div>
@@ -281,7 +281,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
                     <button
                       key={v.id}
                       type="button"
-                      disabled={isVarOutOfStock}
+                      aria-pressed={isSelected}
                       onClick={() => {
                         setSelectedVariantId(v.id);
                         setQuantity(1);
@@ -290,7 +290,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
                         isSelected
                           ? "border-[#1b3b2c] bg-[#f2f7f4] ring-1 ring-[#1b3b2c]"
                           : "border-[#e6dfd3] bg-white hover:bg-[#fbf9f5]"
-                      } ${isVarOutOfStock ? "opacity-50 cursor-not-allowed bg-gray-50" : ""}`}
+                      }`}
                     >
                       <div className="font-semibold text-[#141716] flex items-center justify-between">
                         <span>{v.name}</span>
@@ -391,7 +391,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
             </div>
             <div className="flex items-center space-x-2.5">
               <ShieldCheck className="w-4 h-4 text-[#1b3b2c] flex-shrink-0" />
-              <span>Encrypted server-verified payment (eSewa, Khalti, COD, Sandbox)</span>
+              <span>Cash on delivery available</span>
             </div>
             <div className="flex items-center space-x-2.5">
               <Leaf className="w-4 h-4 text-[#1b3b2c] flex-shrink-0" />
@@ -475,7 +475,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
                 Full Ingredient Transparency
               </h3>
               <p className="text-sm text-[#2b322f] leading-relaxed bg-[#fbf9f5] p-4 rounded-xl border border-[#e6dfd3]">
-                {product.ingredients || "100% pure single ingredient formulation without undisclosed excipients."}
+                {product.ingredients || "See the product label for the ingredient list."}
               </p>
 
               {product.allergens && (
@@ -505,7 +505,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
                   Regulatory & Verification Disclosure
                 </p>
                 <p>
-                  Mark placeholder nutritional information for commercial laboratory verification before retail launch. This sample formulation does not replace a balanced whole-food diet. Never exceed labeled dosages.
+                  Nutrition information is provisional. Follow the directions on the product label. Never exceed labeled dosages.
                 </p>
               </div>
             </div>

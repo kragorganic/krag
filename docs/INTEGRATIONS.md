@@ -1,72 +1,18 @@
-# Krag Organic — External Integrations & Gateway Credentials
+# Optional integrations
 
-This document outlines all external accounts, services, and credentials required to run **Krag Organic** in production versus local sandbox development.
+## Google sign-in
 
----
+Create the web OAuth client for the new project. Copy the callback URI shown under the Supabase Google provider into Google's authorized redirect URIs. It normally ends in `/auth/v1/callback` on the Supabase project host. Enter the OAuth client ID and secret in Supabase. Add the store's own `/auth/callback` to the Supabase redirect allowlist, set `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` and redeploy.
 
-## 1. Domestic Payment Gateways (Nepal)
+## Checkout
 
-Krag Organic integrates with Nepal's two leading payment networks, plus Cash on Delivery and a documented Sandbox mode.
+With no wallet variables, checkout offers cash on delivery. Add complete credentials for a provider only after the merchant has approved the integration. Use separate test credentials and an isolated database for preview tests.
 
-### A. eSewa (ePay v2)
-- **Account Type:** Merchant Account with eSewa Nepal (F1Soft International).
-- **Registration Portal:** [https://esewa.com.np](https://esewa.com.np) (Merchant onboarding requires PAN/VAT certificate, company registration, and bank account).
-- **Environment Variables:**
-  - `ESEWA_MERCHANT_CODE`: Live Merchant Code provided upon activation (Default sandbox: `EPAYTEST`).
-  - `ESEWA_SECRET_KEY`: HMAC-SHA256 signature secret key for server-side signing and verification.
-  - `ESEWA_PAYMENT_URL`: `https://epay.esewa.com.np/api/epay/main/v2/form` (Live) or `https://rc-epay.esewa.com.np/api/epay/main/v2/form` (Sandbox).
-  - `ESEWA_VERIFY_URL`: `https://epay.esewa.com.np/mobile/ecode` (Live) or `https://rc.esewa.com.np/mobile/ecode` (Sandbox).
+| Provider | Server variables | Return path |
+| --- | --- | --- |
+| eSewa | `ESEWA_MERCHANT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_PAYMENT_URL` for the v2 form | `/api/payments/verify` and `/api/payments/cancel` |
+| Khalti | `KHALTI_SECRET_KEY`, `KHALTI_API_URL` ending in `/api/v2` without a trailing slash | `/api/payments/verify` |
 
-### B. Khalti ePayment v2
-- **Account Type:** Khalti Merchant Account.
-- **Registration Portal:** [https://admin.khalti.com](https://admin.khalti.com)
-- **Environment Variables:**
-  - `KHALTI_PUBLIC_KEY`: Public client key for frontend or redirect metadata.
-  - `KHALTI_SECRET_KEY`: Live authorization secret key (Prefixed with `Key `).
-  - `KHALTI_API_URL`: `https://khalti.com/api/v2` (Live) or `https://a.khalti.com/api/v2` (Sandbox).
-- **Workflow:** Krag Organic server calls `/epayment/initiate/` with amounts in paisa (1 NPR = 100 Paisa), redirects the user to the Khalti gateway, and performs server-to-server verification via `/epayment/lookup/` with idempotency protections.
+Use the official HTTPS endpoint for the merchant account. Set `NEXT_PUBLIC_APP_URL` to the correct storefront origin. Test success, failure, cancellation and repeat callbacks with the provider before offering wallets to customers. A browser returning without a valid confirmation can leave the order pending. Reconcile pending payments against the provider dashboard before releasing stock or shipping goods.
 
-### C. Cash on Delivery (COD)
-- **Dependencies:** In-house dispatch team or third-party domestic courier partner with COD collection agreement (e.g., Sundar Delivery, Nepal Post, Aramex, Dash Logistics).
-- **Configuration:** Managed directly through `/admin/settings` (configure standard shipping fees and free delivery thresholds).
-
-### D. Sandbox / Test Card Mode
-- **Status:** Built-in simulation provider.
-- **Purpose:** Allows full end-to-end purchasing flows to be verified without requiring active merchant credentials. Clearly marked as simulated in all UI badges and receipt metadata.
-
----
-
-## 2. Database Hosting
-
-### Local Development:
-- Runs out of the box with embedded SQLite (`file:./dev.db`) requiring 0 external accounts or daemons.
-
-### Production PostgreSQL Options:
-1. **Supabase** ([https://supabase.com](https://supabase.com)):
-   - Connection URL: `postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres?sslmode=require`
-2. **Neon Serverless Postgres** ([https://neon.tech](https://neon.tech)):
-   - Connection URL: `postgresql://[USER]:[PASSWORD]@[ENDPOINT].neon.tech/[DATABASE]?sslmode=require`
-3. **AWS RDS / Railway / DigitalOcean**:
-   - Connection URL: `postgresql://[USER]:[PASSWORD]@[HOST]:5432/[DB]?schema=public`
-
----
-
-## 3. Image Storage Provider
-
-- **Current Setup:** High-resolution product images reference trusted CDNs (Unsplash) with Next.js Turbopack image optimization.
-- **Production Upload Integration:**
-  - **AWS S3 / Cloudflare R2 / Supabase Storage**: Admin can upload custom packaging photography directly or supply signed URLs.
-  - Image domain allowlist configured in `next.config.ts`.
-
----
-
-## 4. Summary Matrix
-
-| Service | Environment | Provider | Required Credentials |
-| :--- | :--- | :--- | :--- |
-| **eSewa** | Sandbox / Live | F1Soft eSewa | Merchant Code, HMAC Secret Key |
-| **Khalti** | Sandbox / Live | Khalti | Secret Key, Public Key |
-| **Cash on Delivery** | Live | Domestic Courier | None (Internal workflow) |
-| **Database** | Dev: SQLite / Prod: Postgres | Local / Neon / Supabase | `DATABASE_URL` |
-| **Authentication** | Dev & Prod | Built-in Jose JWT | `JWT_SECRET` |
-| **Admin Setup** | Bootstrap | Server environment | `ADMIN_SETUP_SECRET` |
+The application does not send order emails or SMS automatically. Auth email delivery uses the SMTP configuration in Supabase.

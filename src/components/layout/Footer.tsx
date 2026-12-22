@@ -62,11 +62,11 @@ export function Footer() {
               </div>
             </div>
             <p className="text-sm text-[#b5d5c5] leading-relaxed max-w-md">
-              Pioneering clean sports nutrition and fitness supplements crafted with pristine botanicals, grass-fed proteins, and third-party verified purity. Zero synthetic dyes, zero fillers, zero compromises.
+              Explore Krag Organic chocolate drink, dal and milk tea mixes for everyday meals.
             </p>
             <div className="flex items-center space-x-2 text-xs text-[#dcb36d] pt-2">
               <ShieldCheck className="w-4 h-4 text-[#dcb36d]" />
-              <span>Independent Laboratory Verified Formulations (Sample Verification Notice)</span>
+              <span>Check the package for ingredients and allergens</span>
             </div>
           </div>
 
@@ -189,10 +189,10 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="mailto:kragorganics@gmail.com"
+                  href="mailto:kragorganic@gmail.com"
                   className="text-[#85958d] hover:text-white transition-colors"
                 >
-                  kragorganics@gmail.com
+                  kragorganic@gmail.com
                 </a>
               </li>
             </ul>
@@ -253,10 +253,10 @@ export function Footer() {
           <div className="flex items-center space-x-2 text-xs">
             <span className="text-[#85958d]">Customer Support:</span>
             <a
-              href="mailto:kragorganics@gmail.com"
+              href="mailto:kragorganic@gmail.com"
               className="text-[#dcb36d] hover:text-white font-semibold underline underline-offset-4 transition-colors"
             >
-              kragorganics@gmail.com
+              kragorganic@gmail.com
             </a>
           </div>
         </div>
@@ -268,7 +268,7 @@ export function Footer() {
               &copy; {new Date().getFullYear()} Krag Organic Technologies Ltd. All rights reserved.
             </p>
             <p className="text-[11px] text-[#718279]">
-              Disclaimer: Sample Store demonstration. Placeholder nutritional information is marked for commercial verification before official retail launch. These products are not intended to diagnose, treat, cure, or prevent any medical disease.
+              Nutrition details are provisional until verified against product labels. These products are not intended to diagnose, treat, cure, or prevent any medical disease.
             </p>
           </div>
 

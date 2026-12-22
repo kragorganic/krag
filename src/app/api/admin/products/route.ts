@@ -1,13 +1,14 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { productSchema } from "@/lib/validations";
 
 export async function GET() {
   try {
     await requireAdmin();
 
-    const products = await db.product.findMany({
+    const products = await getDb().product.findMany({
       orderBy: { createdAt: "desc" },
       include: {
         category: true,
@@ -16,11 +17,14 @@ export async function GET() {
       },
     });
 
-    return NextResponse.json({ success: true, products });
+    const categories = await getDb().category.findMany({
+      where: { isActive: true },
+      orderBy: { displayOrder: "asc" },
+      select: { id: true, name: true, slug: true },
+    });
+    return NextResponse.json({ success: true, products, categories });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to fetch products";
-    const status = errorMsg.includes("Unauthorized") ? 401 : errorMsg.includes("Forbidden") ? 403 : 500;
-    return NextResponse.json({ success: false, message: errorMsg }, { status });
+    return apiError(err, "Failed to fetch products");
   }
 }
 
@@ -40,7 +44,7 @@ export async function POST(req: NextRequest) {
     const { images, variants, ...prodData } = parsed.data;
 
     // Verify slug uniqueness
-    const existing = await db.product.findUnique({
+    const existing = await getDb().product.findUnique({
       where: { slug: prodData.slug },
     });
 
@@ -52,7 +56,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Atomic creation
-    const newProduct = await db.$transaction(async (tx) => {
+    const newProduct = await getDb().$transaction(async (tx) => {
       const created = await tx.product.create({
         data: {
           ...prodData,
@@ -100,8 +104,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, product: newProduct });
   } catch (err: unknown) {
     console.error("Create product error:", err);
-    const errorMsg = err instanceof Error ? err.message : "Failed to create product";
-    const status = errorMsg.includes("Unauthorized") ? 401 : errorMsg.includes("Forbidden") ? 403 : 500;
-    return NextResponse.json({ success: false, message: errorMsg }, { status });
+    return apiError(err, "Failed to create product");
   }
 }

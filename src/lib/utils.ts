@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(amount: number, currency: string = "NPR"): string {
+export function formatPrice(amount: number): string {
   const formatted = new Intl.NumberFormat("en-NP", {
     maximumFractionDigits: 0,
     minimumFractionDigits: 0,

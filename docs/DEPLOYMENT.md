@@ -1,102 +1,83 @@
-# Krag Organic — Deployment Guide
+# Launch Krag Organic on Vercel
 
-This guide describes how to deploy the Krag Organic full-stack platform to production environments such as **Vercel**, **Railway**, **Render**, or a standalone **Ubuntu VPS**.
+Use a new, empty Supabase project. These steps leave the previous hosting account and database untouched. Customers, past orders, passwords, inventory and domain settings are not transferred.
 
----
+## 1. Secure the GitHub connection
 
-## 1. Deploying to Vercel + Neon / Supabase PostgreSQL
+Revoke exposed personal access tokens in [GitHub settings](https://github.com/settings/tokens). Remove any credentials embedded in the local Git remote by running this in the project folder.
 
-### Step 1: Provision a PostgreSQL Database
-1. Create a free account at [Neon.tech](https://neon.tech) or [Supabase.com](https://supabase.com).
-2. Create a new database project named `krag_organic_prod`.
-3. Copy the pooled connection string, for example:
-   ```env
-   DATABASE_URL="postgresql://krag_user:StrongPassword123@ep-proud-forest-123.us-east-2.aws.neon.tech/krag_organic?sslmode=require"
-   ```
-
-### Step 2: Switch Prisma Schema Datasource
-In `prisma/schema.prisma`, update the datasource provider to `postgresql`:
-```prisma
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+```powershell
+git remote set-url origin https://github.com/kragorganic/krag.git
 ```
 
-### Step 3: Run Database Migrations & Initial Seed
-Run the migration and seed scripts pointing to your production database URL:
-```bash
-npx prisma db push
-npx tsx prisma/seed.ts
+Use Git Credential Manager's browser sign-in when pushing. Keep credentials out of Git, command arguments, chat and screenshots. Check that the old hosting provider has stopped automatic builds for this repository before pushing. Keep the existing site available until the new deployment has passed verification.
+
+## 2. Create the database and identity service
+
+1. Sign in to [Supabase](https://supabase.com/dashboard) with the new owner email and create a project in the intended organization. Save its database password in a password manager. Choose the database region close to the Vercel functions.
+2. Open **Connect** and copy the transaction and session pooler URLs. Replace the password placeholder with the URL-encoded password. Use the same project reference for both URLs and the Auth project URL.
+3. Disable the Data API if this project is only used by Krag. Prisma connects to PostgreSQL directly. The migration also enables row-level security on all 19 store tables with no client policies.
+4. Enable email authentication and **Confirm email**. Configure a production SMTP sender and test delivery to a customer address outside the project team. Enabling email confirmation is essential before allowing administrator sign-ins.
+5. Set the Auth **Site URL** to the final storefront origin. Add the exact **Redirect URL** `https://YOUR-DOMAIN/auth/callback`. For development, use `http://localhost:3000/auth/callback` on the development project. Open email links in the browser that initiated sign-in.
+
+The Supabase owner and the store administrator can have different email addresses. The existing customer support contact is independent of both.
+
+## 3. Configure the local project
+
+Install Node.js 24 and run `npm ci`. If `.env` is absent, copy `.env.example` to `.env`. Set the values in the project root. The Prisma CLI reads `.env`. Avoid competing values in `.env.local` or the shell.
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Transaction pooler on port 6543. Append `?pgbouncer=true&connection_limit=1&sslmode=require`. |
+| `DIRECT_URL` | Session pooler on port 5432. Append `?sslmode=require`. This is the migration connection. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL from Supabase, such as `https://PROJECT-REF.supabase.co`. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key beginning with `sb_publishable_`. Never put a secret or service-role key here. |
+| `JWT_SECRET` | Generate a distinct random key for each environment with the command below. |
+| `ADMIN_EMAIL` | Verified store administrator email, or a comma-separated list of trusted addresses. |
+| `NEXT_PUBLIC_APP_URL` | Local origin during development. Use the final HTTPS origin without a trailing slash on Vercel. |
+| `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | Leave false until [Google sign-in](INTEGRATIONS.md) is configured. |
+
+Generate a new signing key privately. Paste the result only into the intended environment's secret field.
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-### Step 4: Configure Environment Variables in Vercel
-In your Vercel Project Settings &rarr; **Environment Variables**, add:
-- `DATABASE_URL`: Your PostgreSQL connection string.
-- `JWT_SECRET`: A high-entropy random string (at least 32 characters).
-- `NEXT_PUBLIC_APP_URL`: Your production custom domain (e.g., `https://kragorganic.com`).
-- `ESEWA_MERCHANT_CODE`: Your live or test merchant code (`EPAYTEST`).
-- `ESEWA_SECRET_KEY`: Your eSewa secret HMAC key.
-- `KHALTI_PUBLIC_KEY`: Your Khalti public key.
-- `KHALTI_SECRET_KEY`: Your Khalti secret key.
-- `ADMIN_SETUP_SECRET`: A private key used for server maintenance.
+## 4. Initialize the new project once
 
-### Step 5: Deploy
-Push your repository to GitHub/GitLab and link it to Vercel. Vercel automatically runs:
-```bash
-npm run build
-```
-And deploys the serverless edge application worldwide.
+Check the project reference before running the migration. Run each command only after the preceding command succeeds.
 
----
-
-## 2. Deploying via Docker / Standalone Linux Server (Ubuntu)
-
-For on-premise hosting or digital sovereignty:
-
-### 1. Build and Run
-```bash
-# Clone repository
-git clone https://github.com/your-org/krag-organic.git
-cd krag-organic
-
-# Install dependencies and build
-npm install
-npm run build
-
-# Start production server
-npm run start
+```sh
+npm run check:env
+npm run db:deploy
+npm run seed
 ```
 
-### 2. Systemd Service Configuration
-Create `/etc/systemd/system/krag.service`:
-```ini
-[Unit]
-Description=Krag Organic Next.js Production Service
-After=network.target
+The checker validates formats and project references offline. The migration connects and creates tables. Seeding fills in missing settings, categories and three Krag products with zero inventory. It leaves existing entries alone. Avoid running a reset or a schema push on the store.
 
-[Service]
-Type=simple
-User=www-data
-WorkingDirectory=/var/www/krag-organic
-EnvironmentFile=/var/www/krag-organic/.env
-ExecStart=/usr/bin/npm start
-Restart=always
+## 5. Push and deploy
 
-[Install]
-WantedBy=multi-user.target
+Review `git status --short` and the changes. From this project's main branch, publish a separate branch for review.
+
+```sh
+git switch -c vercel-supabase
+git add -A
+git diff --cached --stat
+git commit -m "Prepare Krag Organic for Vercel and a fresh Supabase project"
+git push -u origin vercel-supabase
 ```
 
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable krag
-sudo systemctl start krag
-```
+Review and merge the branch into `main` on GitHub. Import [kragorganic/krag](https://github.com/kragorganic/krag) in [Vercel](https://vercel.com/new). Choose Next.js, repository root, Node.js 24.x and production branch `main`. Use the default output directory, `npm ci` for installation and `npm run build` for the build.
 
----
+Add the production values from step 3 to **Production** before deploying. Keep the database URLs, signing secret, admin addresses and gateway secrets server-only. For previews use a separate Supabase project and dedicated preview origin. A Vercel build with missing required variables will stop and list their names. If the assigned hostname changes, update the app origin and Supabase URLs and redeploy.
 
-## 3. Post-Deployment Verification
-1. Access the storefront homepage at your domain.
-2. Sign in to `/admin` using the seeded admin credentials.
-3. Verify `/admin/settings` to ensure domestic shipping fees and notification marquee reflect current commercial terms.
-4. Perform an end-to-end sandbox checkout via eSewa or Sandbox Card.
+## 6. Verify before switching traffic
+
+Sign in at `/login` using a verified administrator address. Verify access to `/admin`, check product information and prices, then set confirmed stock in Inventory. Follow the [production checklist](PRODUCTION_CHECKLIST.md) before connecting the domain. For subsequent schema changes, back up the database and apply reviewed migrations separately from the Vercel build.
+
+## Provider guides
+
+- [Supabase and Prisma connections](https://supabase.com/docs/guides/database/prisma)
+- [Supabase Auth redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+- [Securing the Supabase Data API](https://supabase.com/docs/guides/api/securing-your-api)
+- [Next.js on Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs)

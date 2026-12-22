@@ -1,10 +1,12 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { CustomerList } from "./CustomerList";
 
 
 export default async function AdminCustomersPage() {
-  const customers = await db.user.findMany({
+  await requireAdminPage();
+  const customers = await getDb().user.findMany({
     where: { role: "CUSTOMER" },
     orderBy: { createdAt: "desc" },
     select: {

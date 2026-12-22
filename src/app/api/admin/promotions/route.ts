@@ -1,13 +1,14 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { discountSchema } from "@/lib/validations";
 
 export async function GET() {
   try {
     await requireAdmin();
 
-    const discounts = await db.discount.findMany({
+    const discounts = await getDb().discount.findMany({
       orderBy: { createdAt: "desc" },
       include: {
         _count: { select: { redemptions: true } },
@@ -16,8 +17,7 @@ export async function GET() {
 
     return NextResponse.json({ success: true, discounts });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to load discounts";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to load discounts");
   }
 }
 
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       parsed.data;
 
     // Check code uniqueness
-    const existing = await db.discount.findUnique({
+    const existing = await getDb().discount.findUnique({
       where: { code: code.toUpperCase() },
     });
 
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const discount = await db.discount.create({
+    const discount = await getDb().discount.create({
       data: {
         code: code.toUpperCase(),
         description: description || null,
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    await db.auditLog.create({
+    await getDb().auditLog.create({
       data: {
         adminId: admin.id,
         action: "CREATE_DISCOUNT",
@@ -75,8 +75,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, discount });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to create discount";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to create discount");
   }
 }
 
@@ -85,11 +84,11 @@ export async function DELETE(req: NextRequest) {
     const admin = await requireAdmin();
     const { id } = await req.json();
 
-    const discount = await db.discount.delete({
+    const discount = await getDb().discount.delete({
       where: { id },
     });
 
-    await db.auditLog.create({
+    await getDb().auditLog.create({
       data: {
         adminId: admin.id,
         action: "DELETE_DISCOUNT",
@@ -101,7 +100,6 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true, message: "Discount deleted successfully" });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to delete discount";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to delete discount");
   }
 }

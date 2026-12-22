@@ -1,6 +1,7 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export async function GET() {
   try {
@@ -15,24 +16,24 @@ export async function GET() {
       recentOrders,
       recentAuditLogs,
     ] = await Promise.all([
-      db.order.count(),
-      db.user.count({ where: { role: "CUSTOMER" } }),
-      db.product.count({ where: { isActive: true } }),
-      db.order.findMany({
+      getDb().order.count(),
+      getDb().user.count({ where: { role: "CUSTOMER" } }),
+      getDb().product.count({ where: { isActive: true } }),
+      getDb().order.findMany({
         where: { paymentStatus: { in: ["PAID", "SUCCESS"] } },
         select: { total: true },
       }),
-      db.productVariant.findMany({
+      getDb().productVariant.findMany({
         where: { stock: { lte: 10 }, isActive: true },
         include: { product: { select: { name: true, slug: true } } },
         take: 10,
       }),
-      db.order.findMany({
+      getDb().order.findMany({
         take: 8,
         orderBy: { createdAt: "desc" },
         include: { items: true, payments: true },
       }),
-      db.auditLog.findMany({
+      getDb().auditLog.findMany({
         take: 6,
         orderBy: { createdAt: "desc" },
         include: { admin: { select: { name: true, email: true } } },
@@ -55,8 +56,6 @@ export async function GET() {
       recentAuditLogs,
     });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Unauthorized or failed to load overview";
-    const status = errorMsg.includes("Unauthorized") ? 401 : errorMsg.includes("Forbidden") ? 403 : 500;
-    return NextResponse.json({ success: false, message: errorMsg }, { status });
+    return apiError(err, "Unauthorized or failed to load overview");
   }
 }

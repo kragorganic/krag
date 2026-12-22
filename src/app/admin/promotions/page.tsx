@@ -1,10 +1,12 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { PromotionsManager } from "./PromotionsManager";
 
 
 export default async function AdminPromotionsPage() {
-  const discounts = await db.discount.findMany({
+  await requireAdminPage();
+  const discounts = await getDb().discount.findMany({
     orderBy: { createdAt: "desc" },
     include: {
       _count: { select: { redemptions: true } },

@@ -1,12 +1,16 @@
-import { describe, it, expect } from "vitest";
-import { getPaymentProvider, EsewaPaymentProvider, KhaltiPaymentProvider, CodPaymentProvider, TestCardPaymentProvider } from "../src/lib/payments";
+import { createHmac } from "node:crypto";
+import { paymentMethods } from "../src/lib/payments/config";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { getPaymentProvider, EsewaPaymentProvider, KhaltiPaymentProvider, CodPaymentProvider } from "../src/lib/payments";
 
 describe("Payment Provider Abstraction", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   it("resolves the proper provider class according to payment method key", () => {
     expect(getPaymentProvider("esewa")).toBeInstanceOf(EsewaPaymentProvider);
     expect(getPaymentProvider("khalti")).toBeInstanceOf(KhaltiPaymentProvider);
     expect(getPaymentProvider("cod")).toBeInstanceOf(CodPaymentProvider);
-    expect(getPaymentProvider("test_card")).toBeInstanceOf(TestCardPaymentProvider);
+    expect(() => getPaymentProvider("test_card")).toThrow();
   });
 
   it("throws error for unsupported payment provider", () => {
@@ -14,6 +18,9 @@ describe("Payment Provider Abstraction", () => {
   });
 
   it("initiates eSewa payment with HMAC-SHA256 signature and merchant parameters", async () => {
+    vi.stubEnv("ESEWA_MERCHANT_CODE", "EPAYTEST");
+    vi.stubEnv("ESEWA_SECRET_KEY", "unit-test-key");
+    vi.stubEnv("ESEWA_PAYMENT_URL", "https://example.org/checkout");
     const provider = new EsewaPaymentProvider();
     const result = await provider.initiatePayment({
       orderId: "ord_123",
@@ -53,20 +60,36 @@ describe("Payment Provider Abstraction", () => {
     expect(verify.status).toBe("PENDING");
   });
 
-  it("simulates Sandbox Card payment explicitly marked as test mode", async () => {
-    const provider = new TestCardPaymentProvider();
-    const result = await provider.initiatePayment({
-      orderId: "ord_card_123",
-      orderNumber: "KRAG-2026-1003",
-      amount: 3500,
-      customerName: "Jane Doe",
-      customerEmail: "jane@example.com",
-      returnUrl: "http://localhost:3000/api/payments/verify",
-      failureUrl: "http://localhost:3000/checkout?error=failed",
-    });
+  it("offers cash on delivery without merchant credentials", () => {
+    vi.stubEnv("ESEWA_SECRET_KEY", "");
+    vi.stubEnv("KHALTI_SECRET_KEY", "");
+    expect(paymentMethods()).toEqual({ COD: true, ESEWA: false, KHALTI: false });
+  });
 
+  it("accepts a signed response only for its original transaction", async () => {
+    vi.stubEnv("ESEWA_MERCHANT_CODE", "merchant");
+    vi.stubEnv("ESEWA_SECRET_KEY", "unit-test-key");
+    vi.stubEnv("ESEWA_PAYMENT_URL", "https://example.org/checkout");
+    const fields = "transaction_code,status,total_amount,transaction_uuid,product_code,signed_field_names";
+    const message = "transaction_code=paid,status=COMPLETE,total_amount=1,250.00,transaction_uuid=one,product_code=merchant,signed_field_names=" + fields;
+    const signature = createHmac("sha256", "unit-test-key").update(message).digest("base64");
+    const encodedData = Buffer.from(JSON.stringify({
+      status: "COMPLETE", total_amount: "1,250.00", transaction_code: "paid",
+      transaction_uuid: "one", product_code: "merchant", signed_field_names: fields, signature,
+    })).toString("base64");
+    const provider = new EsewaPaymentProvider();
+    const result = await provider.verifyPayment({ orderId: "1", transactionId: "one", encodedData });
     expect(result.success).toBe(true);
-    expect(result.paymentMethod).toBe("TEST_CARD");
-    expect(result.transactionId?.startsWith("TEST_CARD_")).toBe(true);
+    expect(result.amount).toBe(1250);
+    expect((await provider.verifyPayment({ orderId: "2", transactionId: "two", encodedData })).success).toBe(false);
+  });
+
+  it("rejects an unsigned eSewa payment even in test mode", async () => {
+    vi.stubEnv("ESEWA_MERCHANT_CODE", "EPAYTEST");
+    vi.stubEnv("ESEWA_SECRET_KEY", "unit-test-key");
+    vi.stubEnv("ESEWA_PAYMENT_URL", "https://example.org/checkout");
+    const encodedData = Buffer.from(JSON.stringify({ status: "COMPLETE", total_amount: 10 })).toString("base64");
+    const payment = await new EsewaPaymentProvider().verifyPayment({ orderId: "one", encodedData });
+    expect(payment.success).toBe(false);
   });
 });

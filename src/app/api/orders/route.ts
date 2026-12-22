@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { checkoutSchema } from "@/lib/validations";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { generateOrderNumber } from "@/lib/utils";
+import { paymentMethods } from "@/lib/payments/config";
+import { cancelPendingPayment } from "@/lib/payments/cancel";
 import { getPaymentProvider } from "@/lib/payments";
 
 export async function POST(req: NextRequest) {
@@ -35,10 +37,15 @@ export async function POST(req: NextRequest) {
       items: rawItems,
     } = parsed.data;
 
+    if (!paymentMethods()[paymentMethod]) {
+      return NextResponse.json({ success: false, message: "Payment method unavailable." }, { status: 400 });
+    }
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? req.nextUrl.origin;
+
     // Fetch and lock/validate variant details from database (SERVER-SIDE PRICE & INVENTORY VALIDATION)
     const variantIds = rawItems.map((i) => i.productVariantId);
-    const dbVariants = await db.productVariant.findMany({
-      where: { id: { in: variantIds }, isActive: true },
+    const dbVariants = await getDb().productVariant.findMany({
+      where: { id: { in: variantIds }, isActive: true, product: { isActive: true } },
       include: { product: true },
     });
 
@@ -97,7 +104,7 @@ export async function POST(req: NextRequest) {
     let validDiscountRecord = null;
 
     if (promoCode) {
-      const discount = await db.discount.findUnique({
+      const discount = await getDb().discount.findUnique({
         where: { code: promoCode.trim().toUpperCase() },
       });
 
@@ -132,13 +139,13 @@ export async function POST(req: NextRequest) {
     const orderNumber = generateOrderNumber();
 
     // Execute atomic transaction: Create Order, Items, Decrement Inventory, Create InventoryLogs, Redeem Coupon
-    const order = await db.$transaction(async (tx) => {
+    const order = await getDb().$transaction(async (tx) => {
       // 1. Create order
       const newOrder = await tx.order.create({
         data: {
           orderNumber,
           userId: user?.id || null,
-          guestEmail: email,
+          guestEmail: email.trim().toLowerCase(),
           guestName: name,
           guestPhone: phone,
           shippingFullName: name,
@@ -150,7 +157,7 @@ export async function POST(req: NextRequest) {
           shippingCountry: country,
           shippingPhone: phone,
           status: "PENDING",
-          paymentStatus: paymentMethod === "COD" ? "PENDING" : "PENDING",
+          paymentStatus: "PENDING",
           fulfillmentStatus: "UNFULFILLED",
           subtotal: calculatedSubtotal,
           discountTotal,
@@ -177,23 +184,17 @@ export async function POST(req: NextRequest) {
 
       // 2. Decrement stock and write InventoryLog for each item
       for (const item of validatedOrderItems) {
-        const currentVariant = await tx.productVariant.findUniqueOrThrow({
-          where: { id: item.productVariantId },
-        });
-
-        const newStock = Math.max(0, currentVariant.stock - item.quantity);
-
-        await tx.productVariant.update({
-          where: { id: item.productVariantId },
-          data: { stock: newStock },
+        const variant = await tx.productVariant.update({
+          where: { id: item.productVariantId, stock: { gte: item.quantity }, isActive: true },
+          data: { stock: { decrement: item.quantity } },
         });
 
         await tx.inventoryLog.create({
           data: {
             productVariantId: item.productVariantId,
             changeQuantity: -item.quantity,
-            previousStock: currentVariant.stock,
-            newStock,
+            previousStock: variant.stock + item.quantity,
+            newStock: variant.stock,
             reason: "SALE",
             notes: `Sold via Order ${orderNumber}`,
           },
@@ -232,7 +233,6 @@ export async function POST(req: NextRequest) {
 
     // Initiate payment via abstraction provider
     const provider = getPaymentProvider(paymentMethod);
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
     const paymentInitiate = await provider.initiatePayment({
       orderId: order.id,
@@ -245,12 +245,31 @@ export async function POST(req: NextRequest) {
       failureUrl: `${appUrl}/api/payments/cancel?orderId=${order.id}`,
     });
 
-    return NextResponse.json({
+    if (!paymentInitiate.success || !paymentInitiate.transactionId) {
+      await cancelPendingPayment(order.id, "Could not start payment");
+      return NextResponse.json({ success: false, message: "Payment could not be started." }, { status: 502 });
+    }
+    if (paymentMethod !== "COD") {
+      await getDb().payment.updateMany({
+        where: { orderId: order.id, status: "PENDING" },
+        data: { transactionId: paymentInitiate.transactionId },
+      });
+    }
+
+    const response = NextResponse.json({
       success: true,
       orderId: order.id,
       orderNumber: order.orderNumber,
       payment: paymentInitiate,
     });
+    response.cookies.set("krag_checkout", order.id, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 3600,
+    });
+    return response;
   } catch (err: unknown) {
     console.error("Order processing error:", err);
     return NextResponse.json(

@@ -1,6 +1,7 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { productSchema } from "@/lib/validations";
 
 export async function GET(
@@ -11,7 +12,7 @@ export async function GET(
     await requireAdmin();
     const { id } = await props.params;
 
-    const product = await db.product.findUnique({
+    const product = await getDb().product.findUnique({
       where: { id },
       include: {
         category: true,
@@ -26,8 +27,7 @@ export async function GET(
 
     return NextResponse.json({ success: true, product });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to load product";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to load product");
   }
 }
 
@@ -50,7 +50,7 @@ export async function PUT(
 
     const { images, variants, ...prodData } = parsed.data;
 
-    const updated = await db.$transaction(async (tx) => {
+    const updated = await getDb().$transaction(async (tx) => {
       // 1. Update basic product details
       const prod = await tx.product.update({
         where: { id },
@@ -117,8 +117,7 @@ export async function PUT(
     return NextResponse.json({ success: true, product: updated });
   } catch (err: unknown) {
     console.error("Update product error:", err);
-    const errorMsg = err instanceof Error ? err.message : "Failed to update product";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to update product");
   }
 }
 
@@ -131,12 +130,12 @@ export async function DELETE(
     const { id } = await props.params;
 
     // Toggle active status (archive product) rather than hard-deleting to preserve historical orders
-    const archived = await db.product.update({
+    const archived = await getDb().product.update({
       where: { id },
       data: { isActive: false },
     });
 
-    await db.auditLog.create({
+    await getDb().auditLog.create({
       data: {
         adminId: admin.id,
         action: "ARCHIVE_PRODUCT",
@@ -148,7 +147,6 @@ export async function DELETE(
 
     return NextResponse.json({ success: true, message: "Product archived successfully" });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to archive product";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to archive product");
   }
 }

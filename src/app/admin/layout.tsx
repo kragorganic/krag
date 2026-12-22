@@ -1,8 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { redirect } from "next/navigation";
-import { getCurrentUser, isAdminEmail } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-page";
 import {
   LayoutDashboard,
   Package,
@@ -21,12 +20,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getCurrentUser();
-
-  // Strict server-enforced role-based access control (restricted to designated admin email)
-  if (!user || user.role !== "ADMIN" || !isAdminEmail(user.email)) {
-    redirect("/login?error=admin_access_required");
-  }
+  const user = await requireAdminPage();
 
   const navLinks = [
     { href: "/admin", label: "Dashboard Overview", icon: LayoutDashboard },
@@ -120,12 +114,14 @@ export default async function AdminLayout({
           <Link href="/admin" className="font-serif font-bold text-base">
             KRAG <span className="text-[#dcb36d] text-xs">ADMIN</span>
           </Link>
-          <div className="flex items-center space-x-3 text-xs">
-            <Link href="/" className="text-[#dcb36d] font-semibold">Storefront</Link>
-            <Link href="/admin/orders" className="text-white">Orders</Link>
-            <Link href="/admin/products" className="text-white">Products</Link>
-          </div>
+          <Link href="/" className="text-xs text-[#dcb36d] font-semibold">Storefront</Link>
         </header>
+
+        <nav aria-label="Admin sections" className="flex gap-4 overflow-x-auto bg-[#12281e] px-4 pb-3 text-xs text-white md:hidden">
+          {navLinks.map(item => (
+            <Link key={item.href} href={item.href} className="shrink-0 py-2">{item.label}</Link>
+          ))}
+        </nav>
 
         {/* Content Body */}
         <main className="p-6 lg:p-10 max-w-7xl w-full mx-auto flex-1">
@@ -139,8 +135,8 @@ export default async function AdminLayout({
             <span className="flex items-center space-x-1.5 text-[11px]">
               <span>System designed &amp; developed by <strong className="text-[#141716] font-semibold">Kushal Adhikari</strong></span>
               <span>&bull;</span>
-              <a href="mailto:kragorganics@gmail.com" className="text-[#1b3b2c] font-medium hover:underline">
-                kragorganics@gmail.com
+              <a href="mailto:kragorganic@gmail.com" className="text-[#1b3b2c] font-medium hover:underline">
+                kragorganic@gmail.com
               </a>
             </span>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export interface CartItem {
   variantId: string;
@@ -57,22 +57,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
 
-  // Load from localStorage on mount
+  // Read browser storage after hydration, including when returning from a wallet.
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(CART_STORAGE_KEY);
-      if (stored) {
-        setItems(JSON.parse(stored));
+    const restoreCart = () => {
+      try {
+        const stored = localStorage.getItem(CART_STORAGE_KEY);
+        const storedDiscount = localStorage.getItem(DISCOUNT_STORAGE_KEY);
+        if (stored) setItems(JSON.parse(stored));
+        if (storedDiscount) setDiscount(JSON.parse(storedDiscount));
+      } catch {
+        console.error("Could not restore the cart.");
+      } finally {
+        setIsInitialized(true);
       }
-      const storedDiscount = localStorage.getItem(DISCOUNT_STORAGE_KEY);
-      if (storedDiscount) {
-        setDiscount(JSON.parse(storedDiscount));
-      }
-    } catch (e) {
-      console.error("Failed to parse cart from storage:", e);
-    } finally {
-      setIsInitialized(true);
-    }
+    };
+    const frame = requestAnimationFrame(restoreCart);
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   // Save to localStorage whenever items change
@@ -149,10 +149,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((prev) => prev.filter((i) => i.variantId !== variantId));
   };
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
+    try {
+      localStorage.removeItem(CART_STORAGE_KEY);
+      localStorage.removeItem(DISCOUNT_STORAGE_KEY);
+    } catch {
+      // Storage may be disabled. Still clear the in-memory cart.
+    }
     setItems([]);
     setDiscount(null);
-  };
+  }, []);
 
   const applyPromoCode = async (code: string) => {
     try {

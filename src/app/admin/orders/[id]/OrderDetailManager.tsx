@@ -2,33 +2,30 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { applyOrderUpdate, type OrderDetail } from "@/lib/order-detail";
 import { formatPrice, formatDateTime } from "@/lib/utils";
 import {
   ArrowLeft,
   Truck,
   Package,
   User,
-  CreditCard,
   ShieldCheck,
   Check,
   AlertCircle,
 } from "lucide-react";
 
 interface OrderDetailManagerProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  order: any;
+  order: OrderDetail;
 }
 
 export function OrderDetailManager({ order: initialOrder }: OrderDetailManagerProps) {
-  const router = useRouter();
   const [order, setOrder] = useState(initialOrder);
 
   // Form states
   const [status, setStatus] = useState(initialOrder.status);
   const [paymentStatus, setPaymentStatus] = useState(initialOrder.paymentStatus);
   const [fulfillmentStatus, setFulfillmentStatus] = useState(initialOrder.fulfillmentStatus);
-  const [carrier, setCarrier] = useState(initialOrder.shipments[0]?.carrier || "Sundar Express");
+  const [carrier, setCarrier] = useState(initialOrder.shipments[0]?.carrier || "");
   const [trackingNumber, setTrackingNumber] = useState(initialOrder.shipments[0]?.trackingNumber || "");
   const [cancellationReason, setCancellationReason] = useState(initialOrder.cancellationReason || "");
 
@@ -37,6 +34,7 @@ export function OrderDetailManager({ order: initialOrder }: OrderDetailManagerPr
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUpdating) return;
     setIsUpdating(true);
     setMessage(null);
 
@@ -45,25 +43,25 @@ export function OrderDetailManager({ order: initialOrder }: OrderDetailManagerPr
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          updatedAt: order.updatedAt,
           status,
           paymentStatus,
           fulfillmentStatus,
-          carrier,
-          trackingNumber,
+          carrier: carrier.trim(),
+          trackingNumber: trackingNumber.trim(),
           cancellationReason: status === "CANCELLED" ? cancellationReason : undefined,
         }),
       });
 
       const data = await res.json();
       if (res.ok && data.success) {
-        setOrder(data.order);
+        setOrder(applyOrderUpdate(order, data.order));
         setMessage({ text: "Order details updated successfully!", isError: false });
-        router.refresh();
       } else {
         setMessage({ text: data.message || "Failed to update order.", isError: true });
       }
     } catch {
-      setMessage({ text: "Error updating order.", isError: true });
+      setMessage({ text: "Could not confirm the update. Reload this order before retrying.", isError: true });
     } finally {
       setIsUpdating(false);
     }
@@ -76,6 +74,7 @@ export function OrderDetailManager({ order: initialOrder }: OrderDetailManagerPr
         <div className="flex items-center space-x-3">
           <Link
             href="/admin/orders"
+            aria-label="Back to orders"
             className="p-2 bg-white border border-[#e6dfd3] rounded-lg hover:bg-[#fbf9f5] text-[#5c6b64]"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -96,19 +95,6 @@ export function OrderDetailManager({ order: initialOrder }: OrderDetailManagerPr
         </div>
       </div>
 
-      {message && (
-        <div
-          className={`p-4 rounded-xl text-xs flex items-center space-x-2 ${
-            message.isError
-              ? "bg-rose-50 border border-rose-200 text-rose-700"
-              : "bg-emerald-50 border border-emerald-200 text-emerald-800"
-          }`}
-        >
-          {message.isError ? <AlertCircle className="w-4 h-4" /> : <Check className="w-4 h-4" />}
-          <span>{message.text}</span>
-        </div>
-      )}
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Customer Info & Line Items */}
         <div className="lg:col-span-8 space-y-6">
@@ -120,7 +106,7 @@ export function OrderDetailManager({ order: initialOrder }: OrderDetailManagerPr
             </h2>
 
             <div className="divide-y divide-[#f3eee3] text-xs">
-              {order.items.map((item: any) => (
+              {order.items.map((item) => (
                 <div key={item.id} className="py-3 flex justify-between items-center">
                   <div>
                     <p className="font-semibold text-sm text-[#141716]">{item.productName}</p>
@@ -207,95 +193,104 @@ export function OrderDetailManager({ order: initialOrder }: OrderDetailManagerPr
             Status & Tracking Operations
           </h2>
 
-          <form onSubmit={handleUpdate} className="space-y-4 text-xs">
-            <div>
-              <label className="block font-semibold text-[#141716] mb-1">Order Status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg font-semibold text-[#141716]"
-              >
-                <option value="PENDING">PENDING</option>
-                <option value="PROCESSING">PROCESSING</option>
-                <option value="SHIPPED">SHIPPED</option>
-                <option value="DELIVERED">DELIVERED</option>
-                <option value="CANCELLED">CANCELLED (Auto-Restocks Inventory)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-[#141716] mb-1">Payment Status</label>
-              <select
-                value={paymentStatus}
-                onChange={(e) => setPaymentStatus(e.target.value)}
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg font-semibold text-[#141716]"
-              >
-                <option value="PENDING">PENDING (Unpaid / COD Balance)</option>
-                <option value="PAID">PAID (Verified by Gateway)</option>
-                <option value="FAILED">FAILED</option>
-                <option value="REFUNDED">REFUNDED</option>
-              </select>
-              <span className="text-[10px] text-[#85958d] mt-1 block">
-                Method: <strong>{order.paymentMethod}</strong>
-              </span>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-[#141716] mb-1">Fulfillment Status</label>
-              <select
-                value={fulfillmentStatus}
-                onChange={(e) => setFulfillmentStatus(e.target.value)}
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg font-semibold text-[#141716]"
-              >
-                <option value="UNFULFILLED">UNFULFILLED</option>
-                <option value="PARTIALLY_FULFILLED">PARTIALLY_FULFILLED</option>
-                <option value="FULFILLED">FULFILLED</option>
-              </select>
-            </div>
-
-            <div className="border-t border-[#f3eee3] pt-3">
-              <label className="block font-semibold text-[#141716] mb-1">Logistics Courier</label>
-              <input
-                type="text"
-                value={carrier}
-                onChange={(e) => setCarrier(e.target.value)}
-                placeholder="e.g. Sundar Express, Aramex, Nepal Post"
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
-              />
-            </div>
-
-            <div>
-              <label className="block font-semibold text-[#141716] mb-1">Tracking Number / Airway Bill</label>
-              <input
-                type="text"
-                value={trackingNumber}
-                onChange={(e) => setTrackingNumber(e.target.value)}
-                placeholder="e.g. SNDR-KTM-4410"
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg font-mono text-xs"
-              />
-            </div>
-
-            {status === "CANCELLED" && (
+          <form onSubmit={handleUpdate} aria-busy={isUpdating} className="text-xs">
+            <fieldset disabled={isUpdating} className="space-y-4">
               <div>
-                <label className="block font-semibold text-rose-700 mb-1">Cancellation Reason *</label>
-                <textarea
-                  rows={2}
-                  required
-                  value={cancellationReason}
-                  onChange={(e) => setCancellationReason(e.target.value)}
-                  placeholder="e.g. Customer request or damaged batch recall"
-                  className="w-full px-3 py-2 bg-rose-50 border border-rose-200 rounded-lg text-rose-900"
+                <label className="block font-semibold text-[#141716] mb-1">Order Status</label>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg font-semibold text-[#141716]"
+                >
+                  <option value="PENDING">PENDING</option>
+                  <option value="PROCESSING">PROCESSING</option>
+                  <option value="SHIPPED">SHIPPED</option>
+                  <option value="DELIVERED">DELIVERED</option>
+                  <option value="CANCELLED">CANCELLED (Auto-Restocks Inventory)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#141716] mb-1">Payment Status</label>
+                <select
+                  value={paymentStatus}
+                  onChange={(e) => setPaymentStatus(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg font-semibold text-[#141716]"
+                >
+                  <option value="PENDING">PENDING (Unpaid / COD Balance)</option>
+                  <option value="PAID">PAID</option>
+                  <option value="FAILED">FAILED</option>
+                  <option value="REFUNDED">REFUNDED</option>
+                </select>
+                <span className="text-[10px] text-[#85958d] mt-1 block">
+                  Method: <strong>{order.paymentMethod}</strong>
+                </span>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#141716] mb-1">Fulfillment Status</label>
+                <select
+                  value={fulfillmentStatus}
+                  onChange={(e) => setFulfillmentStatus(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg font-semibold text-[#141716]"
+                >
+                  <option value="UNFULFILLED">UNFULFILLED</option>
+                  <option value="PARTIALLY_FULFILLED">PARTIALLY_FULFILLED</option>
+                  <option value="FULFILLED">FULFILLED</option>
+                </select>
+              </div>
+
+              <div className="border-t border-[#f3eee3] pt-3">
+                <label className="block font-semibold text-[#141716] mb-1">Logistics Courier</label>
+                <input
+                  type="text"
+                  value={carrier}
+                  onChange={(e) => setCarrier(e.target.value)}
+                  placeholder="e.g. Sundar Express, Aramex, Nepal Post"
+                  className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
                 />
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={isUpdating}
-              className="w-full py-3 bg-[#1b3b2c] text-white font-bold rounded-xl hover:bg-[#25513d] transition-colors disabled:opacity-50"
-            >
-              {isUpdating ? "Saving Status..." : "Save Order Status"}
-            </button>
+              <div>
+                <label className="block font-semibold text-[#141716] mb-1">Tracking Number / Airway Bill</label>
+                <input
+                  type="text"
+                  value={trackingNumber}
+                  onChange={(e) => setTrackingNumber(e.target.value)}
+                  placeholder="e.g. SNDR-KTM-4410"
+                  className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg font-mono text-xs"
+                />
+              </div>
+
+              {status === "CANCELLED" && (
+                <div>
+                  <label className="block font-semibold text-rose-700 mb-1">Cancellation Reason *</label>
+                  <textarea
+                    rows={2}
+                    required
+                    value={cancellationReason}
+                    onChange={(e) => setCancellationReason(e.target.value)}
+                    placeholder="e.g. Customer request or damaged batch recall"
+                    className="w-full px-3 py-2 bg-rose-50 border border-rose-200 rounded-lg text-rose-900"
+                  />
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isUpdating}
+                className="w-full py-3 bg-[#1b3b2c] text-white font-bold rounded-xl hover:bg-[#25513d] transition-colors disabled:opacity-50"
+              >
+                {isUpdating ? "Saving Status..." : "Save Order Status"}
+              </button>
+            </fieldset>
+            {message && (
+              <div role={message.isError ? "alert" : "status"}
+                className={`mt-3 flex items-center gap-2 rounded-xl p-3 ${message.isError ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-800"}`}>
+                {message.isError ? <AlertCircle size={16} /> : <Check size={16} />}
+                <span>{message.text}</span>
+              </div>
+            )}
           </form>
 
           <div className="p-3 bg-[#fbf9f5] rounded-xl text-[11px] text-[#5c6b64] flex items-center space-x-2">

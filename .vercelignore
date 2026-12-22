@@ -1,0 +1,13 @@
+.env*
+.dev.vars*
+.wrangler
+.open-next
+.cloudflare-deploy
+.git
+.next
+node_modules
+New folder
+*.db
+*.db-*
+*.tsbuildinfo
+coverage

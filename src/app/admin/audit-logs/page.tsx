@@ -1,11 +1,12 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { formatDateTime } from "@/lib/utils";
-import { ShieldCheck, History } from "lucide-react";
 
 
 export default async function AdminAuditLogsPage() {
-  const logs = await db.auditLog.findMany({
+  await requireAdminPage();
+  const logs = await getDb().auditLog.findMany({
     orderBy: { createdAt: "desc" },
     take: 50,
     include: {

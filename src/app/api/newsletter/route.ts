@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { z } from "zod";
 
 const newsletterSchema = z.object({
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     const { email } = parsed.data;
 
     // Upsert subscription
-    await db.newsletterSubscription.upsert({
+    await getDb().newsletterSubscription.upsert({
       where: { email: email.toLowerCase() },
       update: { isActive: true },
       create: { email: email.toLowerCase(), isActive: true, source: "FOOTER" },

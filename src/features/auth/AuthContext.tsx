@@ -1,7 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { SessionUser } from "@/lib/auth";
+import React, { createContext, useContext, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { SessionUser } from "@/lib/auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 interface AuthContextType {
@@ -21,8 +22,9 @@ export function AuthProvider({
   children: React.ReactNode;
   initialUser?: SessionUser | null;
 }) {
+  const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(initialUser);
-  const [isLoading, setIsLoading] = useState(!initialUser);
+  const [isLoading, setIsLoading] = useState(false);
 
   const refreshUser = async () => {
     try {
@@ -40,12 +42,6 @@ export function AuthProvider({
     }
   };
 
-  useEffect(() => {
-    if (!initialUser) {
-      refreshUser();
-    }
-  }, [initialUser]);
-
   const login = (_token: string, loggedInUser: SessionUser) => {
     setUser(loggedInUser);
   };
@@ -61,7 +57,8 @@ export function AuthProvider({
       console.error("Logout error", e);
     } finally {
       setUser(null);
-      window.location.href = "/";
+      router.replace("/");
+      router.refresh();
     }
   };
 

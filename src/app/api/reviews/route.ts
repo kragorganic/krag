@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { reviewSchema } from "@/lib/validations";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
   try {
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     const { productId, rating, title, comment, authorName } = parsed.data;
 
     // Verify product exists
-    const product = await db.product.findUnique({
+    const product = await getDb().product.findUnique({
       where: { id: productId },
     });
 
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     // Check if user has purchased this product
     let isVerifiedPurchase = false;
     if (user) {
-      const pastPurchased = await db.orderItem.findFirst({
+      const pastPurchased = await getDb().orderItem.findFirst({
         where: {
           productId: product.id,
           order: {
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const newReview = await db.productReview.create({
+    const newReview = await getDb().productReview.create({
       data: {
         productId: product.id,
         userId: user?.id || null,

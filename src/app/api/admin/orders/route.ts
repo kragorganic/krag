@@ -1,6 +1,7 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export async function GET(req: NextRequest) {
   try {
@@ -37,7 +38,7 @@ export async function GET(req: NextRequest) {
       ];
     }
 
-    const orders = await db.order.findMany({
+    const orders = await getDb().order.findMany({
       where,
       orderBy: { createdAt: "desc" },
       include: {
@@ -50,7 +51,6 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, orders });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to fetch orders";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to fetch orders");
   }
 }

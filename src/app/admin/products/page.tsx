@@ -1,13 +1,15 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
-import { Plus, Edit, Eye, Sparkles } from "lucide-react";
+import { Plus, Edit, Eye } from "lucide-react";
 
 
 export default async function AdminProductsPage() {
-  const products = await db.product.findMany({
+  await requireAdminPage();
+  const products = await getDb().product.findMany({
     orderBy: { createdAt: "desc" },
     include: {
       category: true,

@@ -35,9 +35,9 @@ export function EditProductForm({ initialProduct, categories }: EditProductFormP
   const [categoryId, setCategoryId] = useState(initialProduct.categoryId);
   const [subtitle, setSubtitle] = useState(initialProduct.subtitle || "");
   const [description, setDescription] = useState(initialProduct.description);
-  const [ingredients, setIngredients] = useState(initialProduct.ingredients || "");
-  const [suggestedUsage, setSuggestedUsage] = useState(initialProduct.suggestedUsage || "");
-  const [allergens, setAllergens] = useState(initialProduct.allergens || "");
+  const [ingredients] = useState(initialProduct.ingredients || "");
+  const [suggestedUsage] = useState(initialProduct.suggestedUsage || "");
+  const [allergens] = useState(initialProduct.allergens || "");
   const [packageSize, setPackageSize] = useState(initialProduct.packageSize || "");
   const [basePrice, setBasePrice] = useState(initialProduct.basePrice);
   const [compareAtPrice, setCompareAtPrice] = useState<number | null>(initialProduct.compareAtPrice);

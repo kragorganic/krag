@@ -1,7 +1,6 @@
 "use client";
 
-import React from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Filter, SlidersHorizontal, X } from "lucide-react";
 
 interface CategoryOption {
@@ -16,7 +15,6 @@ interface FilterBarProps {
 }
 
 export function FilterBar({ categories, totalProducts }: FilterBarProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const currentCategory = searchParams.get("category") || "";
@@ -25,21 +23,21 @@ export function FilterBar({ categories, totalProducts }: FilterBarProps) {
   const currentQuery = searchParams.get("q") || "";
 
   const updateFilter = (key: string, value: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     if (value === null || value === "") {
       params.delete(key);
     } else {
       params.set(key, value);
     }
     params.delete("page"); // Reset page on filter change
-    router.push(`/products?${params.toString()}`);
+    window.history.pushState(null, "", params.size ? `/products?${params}` : "/products");
   };
 
   const clearAllFilters = () => {
-    router.push("/products");
+    window.history.pushState(null, "", "/products");
   };
 
-  const hasActiveFilters = currentCategory || currentInStock || currentQuery || currentSort !== "featured";
+  const hasActiveFilters = searchParams.has("collection") || currentCategory || currentInStock || currentQuery || currentSort !== "featured";
 
   return (
     <div className="bg-white border border-[#e6dfd3] rounded-xl p-4 sm:p-5 mb-8 shadow-xs">
@@ -91,6 +89,7 @@ export function FilterBar({ categories, totalProducts }: FilterBarProps) {
           <div className="flex items-center space-x-1.5 text-xs text-[#5c6b64]">
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <select
+              aria-label="Sort products"
               value={currentSort}
               onChange={(e) => updateFilter("sort", e.target.value)}
               className="bg-[#fbf9f5] border border-[#e6dfd3] text-[#141716] text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
@@ -120,7 +119,7 @@ export function FilterBar({ categories, totalProducts }: FilterBarProps) {
       <div className="mt-3 pt-3 border-t border-[#f3eee3] flex items-center justify-between text-xs text-[#5c6b64]">
         <div className="flex items-center space-x-2">
           <Filter className="w-3.5 h-3.5 text-[#8c571e]" />
-          <span>
+          <span aria-live="polite">
             Showing <strong className="text-[#141716]">{totalProducts}</strong> products
             {currentQuery && (
               <>

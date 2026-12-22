@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { formatPrice, formatDate } from "@/lib/utils";
 import { Package, Truck, ShoppingBag, ArrowRight } from "lucide-react";
 
@@ -13,11 +13,11 @@ export default async function CustomerOrdersPage() {
     redirect("/login?next=/account/orders");
   }
 
-  const orders = await db.order.findMany({
+  const orders = await getDb().order.findMany({
     where: {
       OR: [
         { userId: user.id },
-        { guestEmail: user.email.toLowerCase() },
+        { userId: null, guestEmail: user.email.toLowerCase() },
       ],
     },
     orderBy: { createdAt: "desc" },

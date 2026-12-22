@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Promo code is required." }, { status: 400 });
     }
 
-    const discount = await db.discount.findUnique({
+    const discount = await getDb().discount.findUnique({
       where: { code: code.trim().toUpperCase() },
     });
 

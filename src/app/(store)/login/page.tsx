@@ -51,7 +51,7 @@ function LoginForm() {
     setErrorMessage("");
     if (!isSupabaseConfigured()) {
       setErrorMessage(
-        "Supabase credentials are not fully configured. Please set NEXT_PUBLIC_SUPABASE_ANON_KEY in your .env file."
+        "Sign-in is temporarily unavailable. Please try again later."
       );
       return;
     }
@@ -90,7 +90,7 @@ function LoginForm() {
 
     if (!isSupabaseConfigured()) {
       setErrorMessage(
-        "Supabase credentials are not configured. Please add NEXT_PUBLIC_SUPABASE_ANON_KEY to your .env file."
+        "Sign-in is temporarily unavailable. Please try again later."
       );
       return;
     }
@@ -196,30 +196,33 @@ function LoginForm() {
           </div>
         )}
 
-        {/* Google Sign-In Button */}
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          disabled={isGoogleLoading || isLoading}
-          className="w-full py-2.5 px-4 bg-white hover:bg-[#fbf9f5] text-[#141716] font-semibold text-xs border border-[#d8d0c2] rounded-lg transition-colors flex items-center justify-center space-x-2.5 shadow-2xs disabled:opacity-60 cursor-pointer"
-        >
-          {isGoogleLoading ? (
-            <span className="inline-block w-4 h-4 border-2 border-[#1b3b2c] border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <GoogleIcon className="w-4 h-4" />
-          )}
-          <span>{isGoogleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
-        </button>
+        {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true" && (
+          <>
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isGoogleLoading || isLoading}
+              className="w-full py-2.5 px-4 bg-white hover:bg-[#fbf9f5] text-[#141716] font-semibold text-xs border border-[#d8d0c2] rounded-lg transition-colors flex items-center justify-center space-x-2.5 shadow-2xs disabled:opacity-60 cursor-pointer"
+            >
+              {isGoogleLoading ? (
+                <span className="inline-block w-4 h-4 border-2 border-[#1b3b2c] border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <GoogleIcon className="w-4 h-4" />
+              )}
+              <span>{isGoogleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
+            </button>
 
-        {/* Divider */}
-        <div className="relative my-6 text-center">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-[#e6dfd3]" />
-          </div>
-          <span className="relative bg-white px-3 text-[11px] font-medium text-[#85958d] uppercase tracking-wider">
-            or continue with email
-          </span>
-        </div>
+            {/* Divider */}
+            <div className="relative my-6 text-center">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-[#e6dfd3]" />
+              </div>
+              <span className="relative bg-white px-3 text-[11px] font-medium text-[#85958d] uppercase tracking-wider">
+                or continue with email
+              </span>
+            </div>
+          </>
+        )}
 
         {/* Verification Email Sent Card */}
         {otpSent ? (

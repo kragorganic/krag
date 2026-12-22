@@ -1,25 +1,19 @@
-import { describe, it, expect } from "vitest";
-import { hashPassword, comparePassword, signSessionToken, verifySessionToken, isAdminEmail } from "../src/lib/auth";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { startSession, signSessionToken, verifySessionToken, isAdminEmail } from "../src/lib/auth";
 
 describe("Authentication & RBAC Security", () => {
-  it("hashes password with salt and successfully verifies match", async () => {
-    const rawPassword = "SecurePassword2026!";
-    const hash = await hashPassword(rawPassword);
+  afterEach(() => vi.unstubAllEnvs());
 
-    expect(hash).not.toBe(rawPassword);
-    expect(hash.startsWith("$2")).toBe(true);
-
-    const isMatch = await comparePassword(rawPassword, hash);
-    expect(isMatch).toBe(true);
-
-    const isWrong = await comparePassword("WrongPassword123", hash);
-    expect(isWrong).toBe(false);
+  it("does not accept unconfirmed identities", async () => {
+    expect(await startSession(null)).toBeNull();
+    expect(await startSession({ id: "123", email: "admin@example.org" } as import("@supabase/supabase-js").User)).toBeNull();
   });
 
   it("signs and verifies JWT session tokens with roles", async () => {
+    vi.stubEnv("JWT_SECRET", "s".repeat(48));
     const payload = {
       id: "user_test_123",
-      email: "admin@kragorganic.com",
+      email: "admin@example.org",
       name: "Admin User",
       role: "ADMIN" as const,
     };
@@ -40,12 +34,19 @@ describe("Authentication & RBAC Security", () => {
     expect(result).toBeNull();
   });
 
-  it("recognizes designated administrator emails including second admin", () => {
-    expect(isAdminEmail("kushaladhikari007@gmail.com")).toBe(true);
-    expect(isAdminEmail("kragorganics@gmail.com")).toBe(true);
-    expect(isAdminEmail("KRAGORGANICS@GMAIL.COM")).toBe(true);
-    expect(isAdminEmail("KUSHALADHIKARI007@GMAIL.COM")).toBe(true);
-    expect(isAdminEmail("customer@example.com")).toBe(false);
+  it("only allows admins explicitly selected for this deployment", () => {
+    vi.stubEnv("ADMIN_EMAIL", "");
+    expect(isAdminEmail("owner@example.org")).toBe(false);
+    vi.stubEnv("ADMIN_EMAIL", "owner@example.org, Second@example.org");
+    expect(isAdminEmail("OWNER@example.org")).toBe(true);
+    expect(isAdminEmail("second@example.org")).toBe(true);
+    expect(isAdminEmail("customer@example.org")).toBe(false);
     expect(isAdminEmail(null)).toBe(false);
+  });
+
+  it("fails closed when the signing secret is missing", async () => {
+    vi.stubEnv("JWT_SECRET", "");
+    await expect(signSessionToken({ id: "1", email: "a@example.org", name: "A", role: "CUSTOMER" }))
+      .rejects.toThrow("JWT_SECRET");
   });
 });

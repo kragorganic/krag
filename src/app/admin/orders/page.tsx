@@ -1,13 +1,17 @@
+import { requireAdminPage } from "@/lib/admin-page";
 import React from "react";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { OrdersTable } from "./OrdersTable";
 
 
 export default async function AdminOrdersPage() {
-  const orders = await db.order.findMany({
+  await requireAdminPage();
+  const orders = await getDb().order.findMany({
     orderBy: { createdAt: "desc" },
-    include: {
-      items: { select: { id: true, quantity: true } },
+    select: {
+      id: true, orderNumber: true, guestName: true, guestEmail: true, shippingCity: true,
+      total: true, status: true, paymentStatus: true, fulfillmentStatus: true,
+      paymentMethod: true, createdAt: true,
     },
   });
 

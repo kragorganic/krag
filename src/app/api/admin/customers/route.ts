@@ -1,6 +1,7 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
       ];
     }
 
-    const customers = await db.user.findMany({
+    const customers = await getDb().user.findMany({
       where,
       orderBy: { createdAt: "desc" },
       select: {
@@ -65,7 +66,6 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, customers: formatted });
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Failed to load customers";
-    return NextResponse.json({ success: false, message: errorMsg }, { status: 500 });
+    return apiError(err, "Failed to load customers");
   }
 }

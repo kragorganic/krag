@@ -1,10 +1,14 @@
+import { cache } from "react";
 import { SignJWT, jwtVerify } from "jose";
-import bcrypt from "bcryptjs";
+import type { User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { db } from "./db";
+import { getDb } from "./db";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fallback_dev_internal_auth_key_minimum_32_characters";
-const secretKey = new TextEncoder().encode(JWT_SECRET);
+function secretKey() {
+  const key = process.env.JWT_SECRET;
+  if (!key || key.length < 32) throw new Error("Set a random JWT_SECRET of at least 32 characters.");
+  return new TextEncoder().encode(key);
+}
 
 export const AUTH_COOKIE_NAME = "krag_auth_token";
 
@@ -15,30 +19,12 @@ export interface SessionUser {
   role: "ADMIN" | "CUSTOMER";
 }
 
-/**
- * Hash a plain password using bcrypt
- */
-export async function hashPassword(password: string): Promise<string> {
-  const salt = await bcrypt.genSalt(10);
-  return bcrypt.hash(password, salt);
-}
-
-/**
- * Compare plain password with stored hash
- */
-export async function comparePassword(password: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(password, hash);
-}
-
-/**
- * Sign JWT session token
- */
 export async function signSessionToken(payload: SessionUser): Promise<string> {
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(secretKey);
+    .sign(secretKey());
 }
 
 /**
@@ -46,7 +32,7 @@ export async function signSessionToken(payload: SessionUser): Promise<string> {
  */
 export async function verifySessionToken(token: string): Promise<SessionUser | null> {
   try {
-    const { payload } = await jwtVerify(token, secretKey);
+    const { payload } = await jwtVerify(token, secretKey(), { algorithms: ["HS256"] });
     return {
       id: payload.id as string,
       email: payload.email as string,
@@ -61,9 +47,9 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
 /**
  * Get current session user from cookies in server components/actions/routes
  */
-export async function getCurrentUser(): Promise<SessionUser | null> {
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
+  const cookieStore = await cookies();
   try {
-    const cookieStore = await cookies();
     const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return null;
 
@@ -71,45 +57,72 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     if (!session) return null;
 
     // Verify user still exists in DB
-    const user = await db.user.findUnique({
+    const user = await getDb().user.findUnique({
       where: { id: session.id },
       select: { id: true, email: true, name: true, role: true },
     });
 
-    if (!user) return null;
+    if (!user || user.email !== session.email) return null;
 
     return {
       id: user.id,
       email: user.email,
       name: user.name,
-      role: user.role as "ADMIN" | "CUSTOMER",
+      role: user.role === "ADMIN" && session.role === "ADMIN" && isAdminEmail(user.email) ? "ADMIN" : "CUSTOMER",
     };
   } catch {
     return null;
   }
-}
-
-export const PRIMARY_ADMIN_EMAILS = [
-  "kushaladhikari007@gmail.com",
-  "kragorganics@gmail.com",
-  ...(process.env.ADMIN_EMAIL ? [process.env.ADMIN_EMAIL.toLowerCase().trim()] : []),
-];
-
-export const PRIMARY_ADMIN_EMAIL = "kushaladhikari007@gmail.com";
+});
 
 export function isAdminEmail(email?: string | null): boolean {
-  if (!email) return false;
-  const normalized = email.toLowerCase().trim();
-  return PRIMARY_ADMIN_EMAILS.includes(normalized);
+  const candidate = email?.trim().toLowerCase();
+  return !!candidate && (process.env.ADMIN_EMAIL ?? "")
+    .split(",").some((entry) => entry.trim().toLowerCase() === candidate);
 }
 
-/**
- * Guard for server actions and routes requiring authentication
- */
+// Only pass users returned by Supabase Auth on the server.
+export async function startSession(identity: User | null) {
+  const email = identity?.email?.trim().toLowerCase();
+  if (!identity?.id || !identity.email_confirmed_at || !email) return null;
+
+  const profile = identity.user_metadata;
+  const name = profile?.full_name || profile?.name;
+  const role = isAdminEmail(email) ? "ADMIN" : "CUSTOMER";
+  const user = await getDb().user.upsert({
+    where: { id: identity.id },
+    create: {
+      id: identity.id,
+      email,
+      role,
+      name: typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : email.split("@")[0],
+      phone: typeof profile?.phone === "string" ? profile.phone.slice(0, 32) : identity.phone || null,
+    },
+    update: { email, role },
+    select: { id: true, email: true, name: true },
+  });
+  const session: SessionUser = { ...user, role };
+  const cookieStore = await cookies();
+  cookieStore.set(AUTH_COOKIE_NAME, await signSessionToken(session), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 7 * 24 * 60 * 60,
+    path: "/",
+  });
+  return session;
+}
+
+export class AccessError extends Error {
+  constructor(readonly status: 401 | 403, message: string) {
+    super(message);
+  }
+}
+
 export async function requireAuth(): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) {
-    throw new Error("Unauthorized: Please log in to continue.");
+    throw new AccessError(401, "Unauthorized: Please log in to continue.");
   }
   return user;
 }
@@ -120,7 +133,7 @@ export async function requireAuth(): Promise<SessionUser> {
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await requireAuth();
   if (user.role !== "ADMIN" || !isAdminEmail(user.email)) {
-    throw new Error("Forbidden: Admin access restricted to designated administrator.");
+    throw new AccessError(403, "Forbidden: Admin access restricted to designated administrator.");
   }
   return user;
 }
