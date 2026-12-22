@@ -1,3 +1,33 @@
+// Supabase's transaction pooler (*.pooler.supabase.com) presents a chain
+// rooted at Supabase's private Root 2021 CA (prod-ca-2021.crt, SHA-256
+// 80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA).
+// Bundling it here lets node-postgres verify both the chain and hostname
+// without touching the filesystem on Cloudflare Workers.
+export const SUPABASE_ROOT_2021_CA = `-----BEGIN CERTIFICATE-----
+MIIDxDCCAqygAwIBAgIUbLxMod62P2ktCiAkxnKJwtE9VPYwDQYJKoZIhvcNAQEL
+BQAwazELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5l
+dyBDYXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJh
+c2UgUm9vdCAyMDIxIENBMB4XDTIxMDQyODEwNTY1M1oXDTMxMDQyNjEwNTY1M1ow
+azELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5ldyBD
+YXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJh
+c2UgUm9vdCAyMDIxIENBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA
+qQXWQyHOB+qR2GJobCq/CBmQ40G0oDmCC3mzVnn8sv4XNeWtE5XcEL0uVih7Jo4D
+kx1QDmGHBH1zDfgs2qXiLb6xpw/CKQPypZW1JssOTMIfQppNQ87K75Ya0p25Y3e
+PS2t2GtvHxNjUV6kjOZjEn2yWEcBdpOVCUYBVFBNMB4YBHkNRDa/+S4uywAoaTWn
+CJLUicvTlHmMw6xSQQn1UfRQHk50DMCEJ7Cy1RxrZJrkXXRP3LqQL2ijJ6F4yMfh
++Gyb4O4XajoVj/+R4GwywKYrrS8PrSNtwxr5StlQO8zIQUSMiq26wM8mgELFlS/
+32UcltNaQ1xBRizkzpZct9DwIDAQABo2AwXjALBgNVHQ8EBAMCAQYwHQYDVR0O
+BBYEFKjXuXY32CztkhImng4yJNUtaUYsMB8GA1UdIwQYMBaAFKjXuXY32CztkhIm
+ng4yJNUtaUYsMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAB8s
+pzNn+4VUtVxbdMaX+39Z50sc7uATmus16jmmHjhIHz+l/9GlJ5KqAMOx26mPZgfz
+G7oneL2bVW+WgYUkTT3XEPFWnTp2RJwQao8/tYPXWEJDc0WVQHrpmnWOFKU/d3Mq
+BgBm5y+6jB81TU/RG2rVerPDWP+1MMcNNy0491CTL5XQZ7JfDJJ9CCmXSdtTl4u
+UQnSuv/QxCea13BX2ZgJc7Au30vihLhub52De4P/4gonKsNHYdbWjg7OWKwNv/zi
+tGDVDB9Y2CMTyZKG3XEu5Ghl1LEnI3QmEKsqaCLv12BnVjbkSeZsMnevJPs1Ye6T
+jjJwdik5Po/bKiIz+Fq8=
+-----END CERTIFICATE-----
+`;
+
 // The Prisma URL in .env also serves the migration CLI. Only send pg options
 // to node-postgres and always verify the remote certificate and hostname.
 export function postgresConfig(connection: string, max: number) {
@@ -5,11 +35,14 @@ export function postgresConfig(connection: string, max: number) {
   for (const key of ["connection_limit", "pgbouncer", "pool_timeout"]) {
     url.searchParams.delete(key);
   }
-  if (url.hostname.endsWith(".supabase.com") || url.hostname.endsWith(".supabase.co")) {
-    url.searchParams.set("sslmode", "verify-full");
+  const isSupabase = url.hostname.endsWith(".supabase.com") || url.hostname.endsWith(".supabase.co");
+  if (isSupabase) {
+    // Remove sslmode from the URL so pg does not replace our explicit ssl.ca object.
+    url.searchParams.delete("sslmode");
   }
   return {
     connectionString: url.href,
+    ...(isSupabase ? { ssl: { rejectUnauthorized: true, ca: SUPABASE_ROOT_2021_CA } } : {}),
     max,
     connectionTimeoutMillis: 10000,
     idleTimeoutMillis: 10000,

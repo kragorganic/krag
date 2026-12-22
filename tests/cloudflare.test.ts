@@ -29,7 +29,11 @@ describe("Cloudflare database access", () => {
     const db = new URL(config.connectionString);
     expect(db.port).toBe("6543");
     expect(db.password).toBe("fake");
-    expect(db.search).toBe("?sslmode=verify-full");
+    expect(db.search).toBe("");
+    expect(config.ssl).toMatchObject({
+      rejectUnauthorized: true,
+    });
+    expect(config.ssl?.ca).toContain("-----BEGIN CERTIFICATE-----");
   });
 
   it("reuses within each request and closes only that request's client", async () => {
