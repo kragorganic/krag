@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Plus, Trash2, ArrowLeft, AlertCircle } from "lucide-react";
 import { slugify } from "@/lib/utils";
+import { ProductImageManager } from "@/components/admin/ProductImageInput";
 
 interface Category {
   id: string;
@@ -35,7 +36,7 @@ export default function NewProductPage() {
   const [suggestedUsage, setSuggestedUsage] = useState("");
   const [allergens, setAllergens] = useState("");
   const [packageSize, setPackageSize] = useState("");
-  const [basePrice, setBasePrice] = useState<number>(3500);
+  const [basePrice, setBasePrice] = useState<number>(499);
   const [compareAtPrice, setCompareAtPrice] = useState<number | null>(null);
   const [isFeatured, setIsFeatured] = useState(false);
   const [isBestseller, setIsBestseller] = useState(false);
@@ -43,20 +44,17 @@ export default function NewProductPage() {
   const [isActive, setIsActive] = useState(true);
 
   // Images
-  const [imageUrl, setImageUrl] = useState("");
-  const [images, setImages] = useState<string[]>([
-    "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=1000&q=80",
-  ]);
+  const [images, setImages] = useState<string[]>([]);
 
   // Variants
   const [variants, setVariants] = useState<VariantForm[]>([
     {
-      name: "Natural / 1kg",
-      flavor: "Natural",
-      weight: "1kg",
-      sku: "PROD-NAT-1KG",
-      price: 3500,
-      compareAtPrice: 4000,
+      name: "Rich Chocolate / 200g",
+      flavor: "Rich Chocolate",
+      weight: "200g",
+      sku: "PROD-200G",
+      price: 499,
+      compareAtPrice: null,
       stock: 0,
     },
   ]);
@@ -82,17 +80,6 @@ export default function NewProductPage() {
     setSlug(slugify(val));
   };
 
-  const handleAddImage = () => {
-    if (imageUrl.trim()) {
-      setImages([...images, imageUrl.trim()]);
-      setImageUrl("");
-    }
-  };
-
-  const handleRemoveImage = (index: number) => {
-    setImages(images.filter((_, idx) => idx !== index));
-  };
-
   const handleAddVariant = () => {
     setVariants([
       ...variants,
@@ -116,7 +103,7 @@ export default function NewProductPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (images.length === 0) {
-      setErrorMessage("At least one product image is required.");
+      setErrorMessage("Please upload at least one product image or add an image URL.");
       return;
     }
     if (variants.length === 0) {
@@ -217,7 +204,7 @@ export default function NewProductPage() {
                 required
                 value={name}
                 onChange={handleNameChange}
-                placeholder="e.g. Krag Grass-Fed Whey Isolate"
+                placeholder="e.g. PROKAM Chocolate Drink Pre-Mix"
                 className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
@@ -229,7 +216,7 @@ export default function NewProductPage() {
                 required
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
-                placeholder="krag-grass-fed-whey-isolate"
+                placeholder="prokam-chocolate-drink-pre-mix"
                 className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
@@ -256,7 +243,7 @@ export default function NewProductPage() {
                 type="text"
                 value={packageSize}
                 onChange={(e) => setPackageSize(e.target.value)}
-                placeholder="e.g. 1kg (30 Servings) / 2kg (60 Servings)"
+                placeholder="e.g. 200g"
                 className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
@@ -267,7 +254,7 @@ export default function NewProductPage() {
                 type="text"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="Cold-processed microfiltered whey with 27g protein per scoop"
+                placeholder="Nourishing Everyday, The Natural Way • Rich Chocolate Flavour"
                 className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
@@ -301,7 +288,7 @@ export default function NewProductPage() {
                 type="number"
                 value={compareAtPrice ?? ""}
                 onChange={(e) => setCompareAtPrice(e.target.value ? Number(e.target.value) : null)}
-                placeholder="e.g. 4000"
+                placeholder="e.g. 650"
                 className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
@@ -321,7 +308,7 @@ export default function NewProductPage() {
                 rows={2}
                 value={ingredients}
                 onChange={(e) => setIngredients(e.target.value)}
-                placeholder="e.g. Grass-Fed Whey Protein Isolate, Organic Vanilla Bean, Sunflower Lecithin, Stevia."
+                placeholder="e.g. Wholesome Protein Blend, Premium Cocoa Solids, Whole Grain Flours."
                 className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
@@ -332,7 +319,7 @@ export default function NewProductPage() {
                 rows={2}
                 value={suggestedUsage}
                 onChange={(e) => setSuggestedUsage(e.target.value)}
-                placeholder="Mix 1 scoop with 250ml water 30 mins post-workout."
+                placeholder="Mix 2 scoops with 200-250ml water or milk."
                 className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
@@ -350,45 +337,12 @@ export default function NewProductPage() {
           </div>
         </div>
 
-        {/* Images */}
-        <div className="atelier-card rounded-2xl p-6 space-y-4">
-          <h2 className="font-serif text-base font-semibold text-[#f5efe6] border-b border-white/[0.08] pb-2">
-            3. Product Imagery (URLs)
-          </h2>
-
-          <div className="flex space-x-2">
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://images.unsplash.com/photo-..."
-              className="flex-1 px-3.5 py-2 atelier-input rounded-xl"
-            />
-            <button
-              type="button"
-              onClick={handleAddImage}
-              className="px-4 py-2 bg-[#d9a760] text-[#110e0a] font-bold rounded-xl hover:bg-[#e7be82]"
-            >
-              Add URL
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            {images.map((img, idx) => (
-              <div key={idx} className="relative rounded-xl border border-white/[0.08] overflow-hidden bg-[#181512] aspect-square">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img} alt="Preview" className="w-full h-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => handleRemoveImage(idx)}
-                  className="absolute top-2 right-2 p-1.5 bg-rose-600 text-white rounded-md hover:bg-rose-700 shadow"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* Images: File Upload + URL */}
+        <ProductImageManager
+          images={images}
+          onChange={setImages}
+          stepTitle="3. Product Imagery (Upload Image or Paste URL)"
+        />
 
         {/* Variants & SKUs */}
         <div className="atelier-card rounded-2xl p-6 space-y-4">
@@ -420,7 +374,7 @@ export default function NewProductPage() {
                       updated[idx].name = e.target.value;
                       setVariants(updated);
                     }}
-                    placeholder="e.g. Bourbon Vanilla / 1kg"
+                    placeholder="e.g. Rich Chocolate / 200g"
                     className="w-full px-2.5 py-1.5 atelier-input rounded-lg text-xs"
                   />
                 </div>
@@ -436,7 +390,7 @@ export default function NewProductPage() {
                       updated[idx].sku = e.target.value;
                       setVariants(updated);
                     }}
-                    placeholder="WHEY-VAN-1"
+                    placeholder="PROKAM-200G"
                     className="w-full px-2.5 py-1.5 atelier-input rounded-lg text-xs"
                   />
                 </div>

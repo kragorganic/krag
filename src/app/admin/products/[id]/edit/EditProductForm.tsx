@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Trash2, Plus, ArrowLeft, AlertCircle, Check } from "lucide-react";
+import { ProductImageManager } from "@/components/admin/ProductImageInput";
 
 interface Category {
   id: string;
@@ -47,7 +48,6 @@ export function EditProductForm({ initialProduct, categories }: EditProductFormP
   const [isActive, setIsActive] = useState(initialProduct.isActive);
 
   // Images
-  const [imageUrl, setImageUrl] = useState("");
   const [images, setImages] = useState<string[]>(
     initialProduct.images?.map((img: { url: string }) => img.url) || []
   );
@@ -56,19 +56,10 @@ export function EditProductForm({ initialProduct, categories }: EditProductFormP
   const [variants, setVariants] = useState<Variant[]>(initialProduct.variants || []);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-
-  const handleAddImage = () => {
-    if (imageUrl.trim()) {
-      setImages([...images, imageUrl.trim()]);
-      setImageUrl("");
-    }
-  };
-
-  const handleRemoveImage = (idx: number) => {
-    setImages(images.filter((_, i) => i !== idx));
-  };
 
   const handleAddVariant = () => {
     setVariants([
@@ -86,23 +77,50 @@ export function EditProductForm({ initialProduct, categories }: EditProductFormP
   };
 
   const handleArchive = async () => {
-    if (!confirm("Are you sure you want to archive/toggle this product?")) return;
     try {
-      const res = await fetch(`/api/admin/products/${initialProduct.id}`, {
+      const res = await fetch(`/api/admin/products/${initialProduct.id}?mode=archive`, {
         method: "DELETE",
       });
       if (res.ok) {
         setIsActive(false);
         setSuccessMessage("Product archived successfully.");
         router.refresh();
+      } else {
+        setErrorMessage("Failed to archive product.");
       }
     } catch {
       setErrorMessage("Failed to archive product.");
     }
   };
 
+  const handleRemove = async () => {
+    setIsRemoving(true);
+    setErrorMessage("");
+    try {
+      const res = await fetch(`/api/admin/products/${initialProduct.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        router.push("/admin/products");
+        router.refresh();
+      } else {
+        setErrorMessage(data.message || "Failed to remove product.");
+        setIsRemoving(false);
+      }
+    } catch {
+      setErrorMessage("Failed to remove product.");
+      setIsRemoving(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (images.length === 0) {
+      setErrorMessage("Please upload at least one product image or add an image URL.");
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage("");
     setSuccessMessage("");
@@ -161,7 +179,7 @@ export function EditProductForm({ initialProduct, categories }: EditProductFormP
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
         <div className="flex items-center space-x-3">
           <Link
             href="/admin/products"
@@ -179,13 +197,45 @@ export function EditProductForm({ initialProduct, categories }: EditProductFormP
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleArchive}
-          className="px-4 py-2 border border-rose-500/30 text-rose-300 bg-rose-500/12 text-xs font-semibold rounded-xl hover:bg-rose-500/20"
-        >
-          Archive Product
-        </button>
+        <div className="flex items-center space-x-2">
+          <button
+            type="button"
+            onClick={handleArchive}
+            className="px-4 py-2 border border-amber-500/30 text-amber-300 bg-amber-500/12 text-xs font-semibold rounded-xl hover:bg-amber-500/20"
+          >
+            Archive Product
+          </button>
+
+          {confirmRemove ? (
+            <div className="flex items-center space-x-2">
+              <button
+                type="button"
+                disabled={isRemoving}
+                onClick={handleRemove}
+                className="px-4 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl hover:bg-rose-500 disabled:opacity-50"
+              >
+                {isRemoving ? "Removing..." : "Confirm Remove"}
+              </button>
+              <button
+                type="button"
+                disabled={isRemoving}
+                onClick={() => setConfirmRemove(false)}
+                className="px-3 py-2 bg-white/[0.06] border border-white/[0.12] text-[#b8afa2] text-xs font-semibold rounded-xl hover:text-[#f5efe6]"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmRemove(true)}
+              className="px-4 py-2 border border-rose-500/30 text-rose-300 bg-rose-500/12 text-xs font-semibold rounded-xl hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-colors flex items-center space-x-1.5"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Remove Product</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {successMessage && (
@@ -399,45 +449,12 @@ export function EditProductForm({ initialProduct, categories }: EditProductFormP
           </div>
         </div>
 
-        {/* Images */}
-        <div className="atelier-card rounded-2xl p-6 space-y-4">
-          <h2 className="font-serif text-base font-semibold text-[#f5efe6] border-b border-white/[0.08] pb-2">
-            3. Product Imagery
-          </h2>
-
-          <div className="flex space-x-2">
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://..."
-              className="flex-1 px-3.5 py-2 atelier-input rounded-xl"
-            />
-            <button
-              type="button"
-              onClick={handleAddImage}
-              className="px-4 py-2 bg-[#d9a760] text-[#110e0a] font-bold rounded-xl hover:bg-[#e7be82]"
-            >
-              Add URL
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            {images.map((img, idx) => (
-              <div key={idx} className="relative rounded-xl border border-white/[0.08] overflow-hidden bg-[#181512] aspect-square">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img} alt="Preview" className="w-full h-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => handleRemoveImage(idx)}
-                  className="absolute top-2 right-2 p-1.5 bg-rose-600 text-white rounded-md hover:bg-rose-700 shadow"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* Images: File Upload + URL */}
+        <ProductImageManager
+          images={images}
+          onChange={setImages}
+          stepTitle="3. Product Imagery (Upload Image or Paste URL)"
+        />
 
         {/* Merchandising Toggles */}
         <div className="atelier-card rounded-2xl p-6 flex flex-wrap gap-6">

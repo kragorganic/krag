@@ -176,6 +176,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
               alt={product.name}
               fill
               priority
+              unoptimized={currentImage.startsWith("data:")}
               sizes="(max-width: 1024px) 100vw, 600px"
               className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
             />
@@ -202,6 +203,7 @@ export function ProductView({ product, relatedProducts }: ProductViewProps) {
                 >
                   <Image
                     src={img.url}
+                    unoptimized={img.url.startsWith("data:")}
                     alt={img.altText || `${product.name} thumbnail ${idx + 1}`}
                     fill
                     sizes="80px"

@@ -54,6 +54,23 @@ export const reviewSchema = z.object({
   authorName: z.string().min(2, "Name is required"),
 });
 
+export function isValidProductImage(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 2_000_000) return false;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return true;
+  }
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed.length > 1;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export const productSchema = z.object({
   name: z.string().min(2, "Product name is required"),
   slug: z.string().min(2, "Product slug is required"),
@@ -70,7 +87,9 @@ export const productSchema = z.object({
   isBestseller: z.boolean().default(false),
   isNewArrival: z.boolean().default(false),
   isActive: z.boolean().default(true),
-  images: z.array(z.string().url("Valid image URL required")).min(1, "At least one image is required"),
+  images: z
+    .array(z.string().refine(isValidProductImage, "Valid image URL, path, or uploaded image required"))
+    .min(1, "At least one image is required"),
   variants: z.array(
     z.object({
       id: z.string().optional(),

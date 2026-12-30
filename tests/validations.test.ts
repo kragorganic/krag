@@ -55,6 +55,22 @@ describe("Input Validation & Integrity Schemas", () => {
 
     expect(productSchema.safeParse(validProduct).success).toBe(true);
 
+    // Supports local /images path and base64 uploaded image data URLs
+    expect(
+      productSchema.safeParse({
+        ...validProduct,
+        images: ["/images/Prokam.jpeg", "data:image/jpeg;base64,/9j/4AAQSkZJRg=="],
+      }).success
+    ).toBe(true);
+
+    // Rejects invalid image strings
+    expect(
+      productSchema.safeParse({
+        ...validProduct,
+        images: ["not-an-image"],
+      }).success
+    ).toBe(false);
+
     // Negative stock should fail
     const invalidStock = {
       ...validProduct,

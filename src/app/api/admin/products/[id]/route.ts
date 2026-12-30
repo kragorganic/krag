@@ -122,31 +122,72 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   props: { params: Promise<{ id: string }> }
 ) {
   try {
     const admin = await requireAdmin();
     const { id } = await props.params;
+    const mode = req.nextUrl.searchParams.get("mode");
 
-    // Toggle active status (archive product) rather than hard-deleting to preserve historical orders
-    const archived = await getDb().product.update({
+    if (mode === "archive") {
+      const archived = await getDb().product.update({
+        where: { id },
+        data: { isActive: false },
+      });
+
+      await getDb().auditLog.create({
+        data: {
+          adminId: admin.id,
+          action: "ARCHIVE_PRODUCT",
+          entityType: "PRODUCT",
+          entityId: id,
+          details: JSON.stringify({ name: archived.name }),
+        },
+      });
+
+      return NextResponse.json({ success: true, message: "Product archived successfully" });
+    }
+
+    const existing = await getDb().product.findUnique({
       where: { id },
-      data: { isActive: false },
+      select: { id: true, name: true },
     });
 
-    await getDb().auditLog.create({
-      data: {
-        adminId: admin.id,
-        action: "ARCHIVE_PRODUCT",
-        entityType: "PRODUCT",
-        entityId: id,
-        details: JSON.stringify({ name: archived.name }),
-      },
+    if (!existing) {
+      return NextResponse.json({ success: false, message: "Product not found" }, { status: 404 });
+    }
+
+    await getDb().$transaction(async (tx) => {
+      // Preserve historical order item snapshots before removing the product and its variants.
+      await tx.orderItem.updateMany({
+        where: {
+          OR: [
+            { productId: id },
+            { variant: { productId: id } },
+          ],
+        },
+        data: {
+          productId: null,
+          productVariantId: null,
+        },
+      });
+
+      await tx.product.delete({ where: { id } });
+
+      await tx.auditLog.create({
+        data: {
+          adminId: admin.id,
+          action: "DELETE_PRODUCT",
+          entityType: "PRODUCT",
+          entityId: id,
+          details: JSON.stringify({ name: existing.name }),
+        },
+      });
     });
 
-    return NextResponse.json({ success: true, message: "Product archived successfully" });
+    return NextResponse.json({ success: true, message: "Product removed successfully" });
   } catch (err: unknown) {
-    return apiError(err, "Failed to archive product");
+    return apiError(err, "Failed to remove product");
   }
 }

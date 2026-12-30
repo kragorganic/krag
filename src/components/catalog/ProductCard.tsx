@@ -80,6 +80,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
         <Image
           src={primaryImage}
           loading={eager ? "eager" : "lazy"}
+          unoptimized={primaryImage.startsWith("data:")}
           alt={product.images[0]?.altText || product.name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -88,6 +89,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
         {hoverImage !== primaryImage && (
           <Image
             src={hoverImage}
+            unoptimized={hoverImage.startsWith("data:")}
             alt={product.name}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
