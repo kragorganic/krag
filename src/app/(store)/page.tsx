@@ -12,108 +12,137 @@ import { HomeSectionScroll } from "@/components/layout/HomeSectionScroll";
 export default function HomePage() {
   return (
     <div className="space-y-24 pb-24">
-      {/* Hero Section */}
+      {/* Hero Section — Monumental Editorial & 3-Panel Studio Stage */}
       <section className="relative bg-[#0a0908] text-[#f5efe6] overflow-hidden border-b border-white/[0.07]">
-        {/* Atmospheric radial spotlight & architectural grid */}
-        <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(#e7be82_1px,transparent_1px)] [background-size:28px_28px]" />
-        <div className="absolute -top-24 right-1/4 w-[520px] h-[520px] rounded-full bg-[#d9a760]/[0.09] blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 left-1/4 w-[420px] h-[360px] rounded-full bg-[#0d7a6f]/[0.07] blur-[120px] pointer-events-none" />
+        {/* Atmospheric radial spotlight & subtle hairline glow */}
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[460px] rounded-full bg-[#d9a760]/[0.10] blur-[140px] pointer-events-none" />
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[620px] h-[260px] rounded-full bg-[#0d7a6f]/[0.06] blur-[130px] pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left animate-fade-in-up">
-              <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-[#d9a760]/10 border border-[#d9a760]/30 text-[#e7be82] text-[11px] font-semibold tracking-[0.14em] uppercase shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#d9a760]" />
-                <span>Pure Himalayan &amp; Organic Nutrition</span>
-              </div>
-
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-tight text-[#f5efe6] leading-[1.08]">
-                Pure Botanical Nutrition. <br className="hidden sm:inline" />
-                <span className="italic font-normal text-[#d9a760]">Built for Real Performance.</span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-[#b8afa2] max-w-2xl leading-relaxed mx-auto lg:mx-0">
-                All-natural PROKAM chocolate pre-mixes, organic protein dal blends, authentic masala milk tea, and pure cold-filtered nutrition. Free from synthetic dyes, chemical fillers, or compromises.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-3">
-                <Link
-                  href="/products"
-                  className="w-full sm:w-auto px-8 py-4 bg-[#d9a760] text-[#110e0a] hover:bg-[#e7be82] font-bold text-sm rounded-xl transition-all shadow-[0_12px_32px_rgba(217,167,96,0.25)] flex items-center justify-center space-x-2 group btn-shimmer btn-press"
-                >
-                  <span>Shop All Products</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
-                </Link>
-
-                <Link
-                  href="/products/prokam-chocolate-drink-pre-mix"
-                  className="w-full sm:w-auto px-8 py-4 bg-white/[0.04] hover:bg-white/[0.08] text-[#f5efe6] border border-white/[0.14] font-semibold text-sm rounded-xl transition-all flex items-center justify-center btn-press hover:border-[#d9a760]/45 backdrop-blur-sm"
-                >
-                  Explore PROKAM &amp; Premixes
-                </Link>
-              </div>
-
-              {/* Trust badges row */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 border-t border-white/[0.08] text-left">
-                <div className="flex items-center space-x-2.5 group">
-                  <ShieldCheck className="w-4 h-4 text-[#d9a760] flex-shrink-0 group-hover:scale-110 transition-transform" />
-                  <span className="text-xs text-[#b8afa2]">100% Nepali Natural</span>
-                </div>
-                <div className="flex items-center space-x-2.5 group">
-                  <Leaf className="w-4 h-4 text-[#d9a760] flex-shrink-0 group-hover:scale-110 transition-transform" />
-                  <span className="text-xs text-[#b8afa2]">Zero Synthetic Dyes</span>
-                </div>
-                <div className="flex items-center space-x-2.5 group">
-                  <Award className="w-4 h-4 text-[#d9a760] flex-shrink-0 group-hover:scale-110 transition-transform" />
-                  <span className="text-xs text-[#b8afa2]">High Natural Protein</span>
-                </div>
-                <div className="flex items-center space-x-2.5 group">
-                  <Zap className="w-4 h-4 text-[#d9a760] flex-shrink-0 group-hover:scale-110 transition-transform" />
-                  <span className="text-xs text-[#b8afa2]">Free Delivery &gt; Rs. 3,500</span>
-                </div>
-              </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-20 lg:pb-24 relative z-10">
+          {/* Centered Editorial Masthead */}
+          <div className="max-w-3xl mx-auto text-center space-y-6 animate-fade-in-up">
+            <div className="inline-flex items-center space-x-2.5 px-4 py-1.5 rounded-full bg-[#d9a760]/10 border border-[#d9a760]/30 text-[#e7be82] text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase">
+              <Sparkles className="w-3.5 h-3.5 text-[#d9a760]" />
+              <span>Krag Organic &bull; Parsa 02, Sarlahi, Nepal</span>
             </div>
 
-            {/* Hero Image Showcase */}
-            <div className="lg:col-span-5 relative animate-fade-in animation-delay-200">
-              {/* Warm studio aura behind frame */}
-              <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-[#d9a760]/15 via-transparent to-[#0d7a6f]/10 blur-2xl pointer-events-none" />
+            <h1 className="font-serif text-4xl sm:text-6xl lg:text-[4.25rem] font-semibold tracking-tight text-[#f5efe6] leading-[1.05]">
+              Pure Botanical{" "}
+              <span className="italic font-normal text-[#d9a760] block sm:inline">
+                Chocolate Nutrition.
+              </span>
+            </h1>
 
-              {/* Floating Badge Top Right */}
-              <div className="absolute -top-3 -right-3 sm:-right-4 z-20 bg-[#d9a760] text-[#110e0a] px-4 py-2 rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.6)] font-bold text-[11px] uppercase tracking-wider flex items-center space-x-1.5 animate-float border border-[#f3e3be]/60">
-                <Sparkles className="w-3.5 h-3.5 text-[#110e0a]" />
-                <span>Made in Nepal</span>
+            <p className="text-sm sm:text-lg text-[#b8afa2] max-w-2xl mx-auto leading-relaxed">
+              PROKAM All-Natural Chocolate Drink Pre-Mix — rich cocoa, wholesome plant &amp; dairy protein, and zero synthetic dyes or chemical fillers.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
+              <Link
+                href="/products/prokam-chocolate-drink-pre-mix"
+                className="w-full sm:w-auto px-8 py-4 bg-[#d9a760] text-[#110e0a] hover:bg-[#e7be82] font-bold text-sm rounded-xl transition-all shadow-[0_14px_36px_rgba(217,167,96,0.28)] flex items-center justify-center space-x-2.5 group btn-shimmer btn-press"
+              >
+                <span>Order PROKAM 200g &mdash; Rs. 499</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+
+              <Link
+                href="/products"
+                className="w-full sm:w-auto px-7 py-4 bg-white/[0.04] hover:bg-white/[0.08] text-[#f5efe6] border border-white/[0.14] font-semibold text-sm rounded-xl transition-all flex items-center justify-center btn-press hover:border-[#d9a760]/45"
+              >
+                View Product Details
+              </Link>
+            </div>
+          </div>
+
+          {/* 3-Panel Architectural Showcase Stage */}
+          <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-fade-in animation-delay-200">
+            {/* Left Spec Ledger */}
+            <div className="lg:col-span-3 atelier-card rounded-3xl p-6 flex flex-col justify-between space-y-6 order-2 lg:order-1">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#d9a760] font-semibold">
+                    01 / Formulation
+                  </span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                </div>
+                <h2 className="font-serif text-xl font-semibold text-[#f5efe6] leading-snug">
+                  Small-Batch Single Release
+                </h2>
+
+                <dl className="divide-y divide-white/[0.08] text-xs pt-1">
+                  <div className="py-2.5 flex items-center justify-between">
+                    <dt className="text-[#7d7468]">Net Weight</dt>
+                    <dd className="font-mono font-semibold text-[#f5efe6]">200g</dd>
+                  </div>
+                  <div className="py-2.5 flex items-center justify-between">
+                    <dt className="text-[#7d7468]">Price</dt>
+                    <dd className="font-serif text-base font-bold text-[#e7be82]">Rs. 499</dd>
+                  </div>
+                  <div className="py-2.5 flex items-center justify-between">
+                    <dt className="text-[#7d7468]">Flavour</dt>
+                    <dd className="font-medium text-[#f5efe6]">Rich Chocolate</dd>
+                  </div>
+                  <div className="py-2.5 flex items-center justify-between">
+                    <dt className="text-[#7d7468]">Origin</dt>
+                    <dd className="font-medium text-emerald-300">Made in Nepal</dd>
+                  </div>
+                </dl>
               </div>
 
-              <Link href="/products/prokam-chocolate-drink-pre-mix" className="block relative aspect-[4/5] sm:aspect-square max-w-md mx-auto rounded-3xl overflow-hidden border border-white/[0.14] shadow-[0_32px_64px_-20px_rgba(0,0,0,0.9)] bg-[#141210] group">
-                <Image
-                  src="/images/Prokam.jpeg"
-                  alt="PROKAM All-Natural Chocolate Drink Pre-Mix and Protein"
-                  fill
-                  loading="eager"
-                  sizes="(max-width: 768px) 100vw, 500px"
-                  className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0908] via-[#0a0908]/25 to-transparent" />
+              <p className="text-[11px] text-[#7d7468] leading-relaxed border-t border-white/[0.08] pt-4">
+                Crafted without sucralose, synthetic dyes, or gut-irritating gums.
+              </p>
+            </div>
 
-                {/* Floating Bottom Info Card */}
-                <div className="absolute bottom-5 left-5 right-5 p-4 rounded-2xl bg-[#12100e]/85 backdrop-blur-xl border border-white/[0.12] shadow-xl animate-float-delayed">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#d9a760]">
-                      Featured Flagship Batch
-                    </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/25">
-                      Parsa 02, Sarlahi
-                    </span>
-                  </div>
-                  <p className="font-serif text-lg font-semibold text-[#f5efe6]">
-                    PROKAM Chocolate Drink Pre-Mix
-                  </p>
-                  <p className="text-xs text-[#b8afa2] mt-1">
-                    Nourishing Everyday The Natural Way &bull; Rich Chocolate Flavour
-                  </p>
-                </div>
-              </Link>
+            {/* Center Unobstructed Studio Pedestal */}
+            <Link
+              href="/products/prokam-chocolate-drink-pre-mix"
+              className="lg:col-span-6 relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[420px] rounded-3xl overflow-hidden border border-[#d9a760]/30 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] bg-[#141210] group order-1 lg:order-2"
+            >
+              <Image
+                src="/images/Prokam.jpeg"
+                alt="PROKAM All-Natural Chocolate Drink Pre-Mix 200g"
+                fill
+                loading="eager"
+                sizes="(max-width: 1024px) 100vw, 640px"
+                className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+              />
+              <div className="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-3xl pointer-events-none" />
+            </Link>
+
+            {/* Right Ritual & Purity Card */}
+            <div className="lg:col-span-3 atelier-card rounded-3xl p-6 flex flex-col justify-between space-y-6 order-3">
+              <div className="space-y-4">
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#d9a760] font-semibold block">
+                  02 / Daily Ritual
+                </span>
+                <h2 className="font-serif text-xl font-semibold text-[#f5efe6] leading-snug">
+                  Nourishing Everyday, The Natural Way
+                </h2>
+                <p className="text-xs text-[#b8afa2] leading-relaxed">
+                  Whisk 2 scoops (30g) into 200&ndash;250ml of warm or chilled milk or water for steady daily energy and clean protein recovery.
+                </p>
+              </div>
+
+              <ul className="space-y-3 border-t border-white/[0.08] pt-4 text-xs text-[#b8afa2]">
+                <li className="flex items-center space-x-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[#d9a760] flex-shrink-0" />
+                  <span>100% Nepali Natural Ingredients</span>
+                </li>
+                <li className="flex items-center space-x-2.5">
+                  <Leaf className="w-4 h-4 text-[#d9a760] flex-shrink-0" />
+                  <span>Zero Synthetic Dyes or Fillers</span>
+                </li>
+                <li className="flex items-center space-x-2.5">
+                  <Award className="w-4 h-4 text-[#d9a760] flex-shrink-0" />
+                  <span>High Natural Protein Content</span>
+                </li>
+                <li className="flex items-center space-x-2.5">
+                  <Zap className="w-4 h-4 text-[#d9a760] flex-shrink-0" />
+                  <span>Free Delivery &gt; Rs. 3,500</span>
+                </li>
+              </ul>
             </div>
           </div>
         </div>

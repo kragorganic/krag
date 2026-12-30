@@ -62,7 +62,7 @@ export function Footer() {
               </div>
             </div>
             <p className="text-sm text-[#b8afa2] leading-relaxed max-w-md">
-              Explore Krag Organic chocolate drink, dal and milk tea mixes for everyday meals.
+              Explore Krag Organic&apos;s pure botanical nutrition and PROKAM chocolate drink pre-mix, crafted in Nepal.
             </p>
             <div className="flex items-center space-x-2 text-xs text-[#e7be82] pt-2">
               <ShieldCheck className="w-4 h-4 text-[#d9a760]" />
