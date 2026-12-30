@@ -128,89 +128,22 @@ export default function HomePage() {
 
 async function HomeCatalog() {
   await connection();
-  const [categories, products] = await Promise.all([
-    getDb().category.findMany({
-      where: { isActive: true },
-      orderBy: { displayOrder: "asc" },
-    }),
-    getDb().product.findMany({
-      where: {
-        isActive: true,
-        OR: [{ isFeatured: true }, { isBestseller: true }, { isNewArrival: true }],
-      },
-      orderBy: { createdAt: "desc" },
-      select: cardSelect,
-    }),
-  ]);
+  const products = await getDb().product.findMany({
+    where: {
+      isActive: true,
+      OR: [{ isFeatured: true }, { isBestseller: true }, { isNewArrival: true }],
+    },
+    orderBy: { createdAt: "desc" },
+    select: cardSelect,
+  });
   const featuredProducts = products.filter(p => p.isFeatured).slice(0, 4);
-  const bestsellers = products.filter(p => p.isBestseller).slice(0, 4);
-  const newArrivals = products.filter(p => p.isNewArrival).slice(0, 4);
+  const featuredIds = new Set(featuredProducts.map(p => p.id));
+  const bestsellers = products.filter(p => p.isBestseller && !featuredIds.has(p.id)).slice(0, 4);
+  const newArrivals = products.filter(p => p.isNewArrival && !featuredIds.has(p.id)).slice(0, 4);
 
   return (
     <>
       <HomeSectionScroll />
-      {/* Categories Showcase */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
-          <div>
-            <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#d9a760]">
-              Curated Categories
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#f5efe6] mt-1.5">
-              Engineered by Purpose
-            </h2>
-          </div>
-          <Link
-            href="/products"
-            className="mt-3 sm:mt-0 text-sm font-semibold text-[#d9a760] hover:text-[#e7be82] flex items-center space-x-1.5 transition-colors"
-          >
-            <span>View All Categories</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/products?category=${cat.slug}`}
-              className="group relative rounded-2xl overflow-hidden atelier-card card-hover-lift flex flex-col"
-            >
-              <div className="relative aspect-4/3 bg-[#1b1815] overflow-hidden">
-                {cat.image ? (
-                  <Image
-                    src={cat.image}
-                    alt={cat.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 240px"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-[#1b1815] text-[#d9a760]">
-                    <Leaf className="w-8 h-8" />
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0908]/90 via-[#0a0908]/20 to-transparent" />
-                <div className="absolute bottom-3 left-3.5 right-3.5 text-[#f5efe6]">
-                  <h3 className="font-serif text-base font-semibold leading-tight">
-                    {cat.name}
-                  </h3>
-                </div>
-              </div>
-              <div className="p-4 flex-1 flex flex-col justify-between">
-                <p className="text-xs text-[#b8afa2] line-clamp-2 leading-relaxed">
-                  {cat.description}
-                </p>
-                <div className="mt-3 text-xs font-semibold text-[#d9a760] flex items-center space-x-1 group-hover:translate-x-0.5 transition-transform">
-                  <span>Explore category</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {/* Featured Products */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
@@ -326,31 +259,33 @@ async function HomeCatalog() {
       </section>
 
       {/* Bestsellers Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
-          <div>
-            <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#d9a760]">
-              Customer Favorites
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#f5efe6] mt-1.5">
-              Top Rated Formulations
-            </h2>
+      {bestsellers.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
+            <div>
+              <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#d9a760]">
+                Customer Favorites
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#f5efe6] mt-1.5">
+                Top Rated Formulations
+              </h2>
+            </div>
+            <Link
+              href="/products?collection=bestsellers"
+              className="mt-3 sm:mt-0 text-sm font-semibold text-[#d9a760] hover:text-[#e7be82] flex items-center space-x-1.5 transition-colors"
+            >
+              <span>View all bestsellers</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-          <Link
-            href="/products?collection=bestsellers"
-            className="mt-3 sm:mt-0 text-sm font-semibold text-[#d9a760] hover:text-[#e7be82] flex items-center space-x-1.5 transition-colors"
-          >
-            <span>View all bestsellers</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {bestsellers.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      </section>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {bestsellers.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Brand Story & Mission Section */}
       <section id="story" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -395,31 +330,33 @@ async function HomeCatalog() {
       </section>
 
       {/* New Arrivals Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
-          <div>
-            <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#d9a760]">
-              Latest Research &amp; Blends
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#f5efe6] mt-1.5">
-              New Small-Batch Arrivals
-            </h2>
+      {newArrivals.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
+            <div>
+              <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#d9a760]">
+                Latest Research &amp; Blends
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#f5efe6] mt-1.5">
+                New Small-Batch Arrivals
+              </h2>
+            </div>
+            <Link
+              href="/products?collection=new"
+              className="mt-3 sm:mt-0 text-sm font-semibold text-[#d9a760] hover:text-[#e7be82] flex items-center space-x-1.5 transition-colors"
+            >
+              <span>Explore all new items</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-          <Link
-            href="/products?collection=new"
-            className="mt-3 sm:mt-0 text-sm font-semibold text-[#d9a760] hover:text-[#e7be82] flex items-center space-x-1.5 transition-colors"
-          >
-            <span>Explore all new items</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {newArrivals.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      </section>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {newArrivals.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }
