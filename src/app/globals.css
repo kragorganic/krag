@@ -1,90 +1,107 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fbf9f5;
-  --foreground: #141716;
+  /* Obsidian & Champagne Atelier Palette */
+  --background: #0a0908;
+  --foreground: #f5efe6;
 
-  /* Krag Organic Brand Palette */
-  --forest-950: #0a1711;
-  --forest-900: #12281e;
-  --forest-800: #1b3b2c;
-  --forest-700: #25513d;
-  --forest-600: #31684f;
-  --forest-500: #3f8364;
-  --forest-200: #b5d5c5;
-  --forest-100: #dcece3;
-  --forest-50: #f2f7f4;
+  --surface-canvas: #0a0908;
+  --surface-card: #13110f;
+  --surface-elevated: #1b1815;
+  --surface-subtle: #231f1b;
+  --surface-glass: rgba(16, 14, 12, 0.84);
 
-  --earth-800: #754718;
-  --earth-700: #8c571e;
-  --earth-600: #b87328;
-  --earth-500: #c98a3b;
-  --earth-100: #faebd7;
-  --earth-50: #fdf8f0;
+  --border-subtle: rgba(245, 239, 230, 0.09);
+  --border-strong: rgba(245, 239, 230, 0.18);
+  --border-accent: rgba(217, 167, 96, 0.35);
 
-  --warm-white: #fbf9f5;
-  --warm-sand: #f3eee3;
-  --warm-border: #e6dfd3;
-  --charcoal-950: #0d0f0e;
-  --charcoal-900: #141716;
-  --charcoal-800: #1e2321;
-  --charcoal-700: #2b322f;
-  --charcoal-600: #404b46;
-  --charcoal-500: #5c6b64;
-  --charcoal-400: #85958d;
+  --text-primary: #f5efe6;
+  --text-secondary: #b8afa2;
+  --text-muted: #7d7468;
+
+  --accent-gold: #d9a760;
+  --accent-gold-hover: #e7be82;
+  --accent-gold-ink: #110e0a;
+  --accent-bronze: #a9783b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --color-forest-950: var(--forest-950);
-  --color-forest-900: var(--forest-900);
-  --color-forest-800: var(--forest-800);
-  --color-forest-700: var(--forest-700);
-  --color-forest-600: var(--forest-600);
-  --color-forest-500: var(--forest-500);
-  --color-forest-200: var(--forest-200);
-  --color-forest-100: var(--forest-100);
-  --color-forest-50: var(--forest-50);
+  --color-canvas: var(--surface-canvas);
+  --color-surface: var(--surface-card);
+  --color-elevated: var(--surface-elevated);
+  --color-subtle: var(--surface-subtle);
 
-  --color-earth-800: var(--earth-800);
-  --color-earth-700: var(--earth-700);
-  --color-earth-600: var(--earth-600);
-  --color-earth-500: var(--earth-500);
-  --color-earth-100: var(--earth-100);
-  --color-earth-50: var(--earth-50);
+  --color-ivory: var(--text-primary);
+  --color-travertine: var(--text-secondary);
+  --color-pewter: var(--text-muted);
 
-  --color-warm-white: var(--warm-white);
-  --color-warm-sand: var(--warm-sand);
-  --color-warm-border: var(--warm-border);
+  --color-champagne: var(--accent-gold);
+  --color-champagne-light: var(--accent-gold-hover);
+  --color-bronze: var(--accent-bronze);
 
-  --color-charcoal-950: var(--charcoal-950);
-  --color-charcoal-900: var(--charcoal-900);
-  --color-charcoal-800: var(--charcoal-800);
-  --color-charcoal-700: var(--charcoal-700);
-  --color-charcoal-600: var(--charcoal-600);
-  --color-charcoal-500: var(--charcoal-500);
-  --color-charcoal-400: var(--charcoal-400);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, Cambria, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-feature-settings: "rlig" 1, "calt" 1;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(217, 167, 96, 0.08), transparent),
+    radial-gradient(ellipse 60% 40% at 85% 20%, rgba(13, 122, 111, 0.05), transparent);
+  background-attachment: fixed;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 5.5rem;
+  color-scheme: dark;
 }
 
-button:enabled, select {
+::selection {
+  background: rgba(217, 167, 96, 0.28);
+  color: #f5efe6;
+}
+
+button:enabled,
+select {
   cursor: pointer;
 }
 
 button:disabled {
   cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Luxury Surface & Atelier Helpers
+   ========================================================================== */
+
+.atelier-card {
+  background: linear-gradient(180deg, rgba(24, 21, 18, 0.94) 0%, rgba(17, 15, 13, 0.98) 100%);
+  border: 1px solid rgba(245, 239, 230, 0.09);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.85);
+}
+
+.atelier-input {
+  background-color: #0d0c0a;
+  border: 1px solid rgba(245, 239, 230, 0.12);
+  color: #f5efe6;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.atelier-input::placeholder {
+  color: #7d7468;
+}
+
+.atelier-input:focus {
+  outline: none;
+  border-color: #d9a760;
+  box-shadow: 0 0 0 3px rgba(217, 167, 96, 0.14);
 }
 
 /* ==========================================================================
@@ -94,7 +111,7 @@ button:disabled {
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(22px);
   }
   to {
     opacity: 1;
@@ -105,7 +122,7 @@ button:disabled {
 @keyframes fadeInDown {
   from {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: translateY(-18px);
   }
   to {
     opacity: 1;
@@ -138,7 +155,7 @@ button:disabled {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-8px) rotate(1deg);
+    transform: translateY(-7px) rotate(0.8deg);
   }
 }
 
@@ -147,25 +164,25 @@ button:disabled {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(8px) rotate(-1deg);
+    transform: translateY(7px) rotate(-0.8deg);
   }
 }
 
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(27, 59, 44, 0.4);
+    box-shadow: 0 0 0 0 rgba(217, 167, 96, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 10px rgba(27, 59, 44, 0);
+    box-shadow: 0 0 0 10px rgba(217, 167, 96, 0);
   }
 }
 
 @keyframes badgeGlowGold {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(220, 179, 109, 0.5);
+    box-shadow: 0 0 0 0 rgba(217, 167, 96, 0.45);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(220, 179, 109, 0);
+    box-shadow: 0 0 0 7px rgba(217, 167, 96, 0);
   }
 }
 
@@ -187,13 +204,6 @@ button:disabled {
   }
 }
 
-@keyframes gentleWiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-3deg); }
-  75% { transform: rotate(3deg); }
-}
-
-/* Animation Utilities */
 .animate-fade-in-up {
   animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -249,17 +259,22 @@ button:disabled {
 
 /* Micro-interaction utilities */
 .card-hover-lift {
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease;
 }
+
 .card-hover-lift:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 30px -10px rgba(18, 40, 30, 0.12), 0 8px 12px -6px rgba(18, 40, 30, 0.08);
+  transform: translateY(-5px);
+  border-color: rgba(217, 167, 96, 0.35);
+  box-shadow: 0 24px 44px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(217, 167, 96, 0.14);
 }
 
 .btn-shimmer {
   position: relative;
   overflow: hidden;
 }
+
 .btn-shimmer::after {
   content: '';
   position: absolute;
@@ -267,10 +282,11 @@ button:disabled {
   left: 0;
   width: 50%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
   transform: translateX(-150%) skewX(-20deg);
   transition: none;
 }
+
 .btn-shimmer:hover::after {
   animation: shimmer 1s ease-in-out;
 }
@@ -278,6 +294,7 @@ button:disabled {
 .btn-press {
   transition: transform 0.15s ease, filter 0.2s ease;
 }
+
 .btn-press:active {
   transform: scale(0.97);
 }
@@ -285,22 +302,26 @@ button:disabled {
 .img-zoom {
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .img-zoom:hover {
   transform: scale(1.05);
 }
 
-/* Custom subtle scrollbar */
+/* Refined Dark Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
+
 ::-webkit-scrollbar-track {
-  background: #f1ede4;
+  background: #0d0c0a;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #cbd3cc;
+  background: #2f2a24;
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: #9cad9f;
+  background: #d9a760;
 }

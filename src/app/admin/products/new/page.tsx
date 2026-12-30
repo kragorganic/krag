@@ -178,69 +178,69 @@ export default function NewProductPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center space-x-3 pb-4 border-b border-[#e6dfd3]">
+      <div className="flex items-center space-x-3 pb-4 border-b border-white/[0.08]">
         <Link
           href="/admin/products"
-          className="p-2 bg-white border border-[#e6dfd3] rounded-lg hover:bg-[#fbf9f5] text-[#5c6b64]"
+          className="p-2 bg-white/[0.05] border border-white/[0.12] rounded-xl hover:bg-white/[0.10] text-[#b8afa2]"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <h1 className="font-serif text-2xl font-bold text-[#141716]">
+          <h1 className="font-serif text-2xl font-semibold text-[#f5efe6]">
             Create New Product Formulation
           </h1>
-          <p className="text-xs text-[#5c6b64]">
+          <p className="text-xs text-[#b8afa2]">
             Add a new supplement to the Krag Organic public store.
           </p>
         </div>
       </div>
 
       {errorMessage && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+        <div className="p-4 bg-rose-500/12 border border-rose-500/30 rounded-xl text-xs text-rose-300 flex items-center space-x-2">
+          <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6 text-xs">
         {/* Basic Details */}
-        <div className="bg-white border border-[#e6dfd3] rounded-2xl p-6 shadow-xs space-y-4">
-          <h2 className="font-serif text-base font-bold text-[#141716] border-b border-[#f3eee3] pb-2">
+        <div className="atelier-card rounded-2xl p-6 space-y-4">
+          <h2 className="font-serif text-base font-semibold text-[#f5efe6] border-b border-white/[0.08] pb-2">
             1. Core Formulation Details
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-semibold text-[#141716] mb-1">Product Name *</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Product Name *</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={handleNameChange}
                 placeholder="e.g. Krag Grass-Fed Whey Isolate"
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#141716] mb-1">URL Slug *</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">URL Slug *</label>
               <input
                 type="text"
                 required
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="krag-grass-fed-whey-isolate"
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#141716] mb-1">Category *</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Category *</label>
               <select
                 required
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -251,108 +251,108 @@ export default function NewProductPage() {
             </div>
 
             <div>
-              <label className="block font-semibold text-[#141716] mb-1">Package Sizing</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Package Sizing</label>
               <input
                 type="text"
                 value={packageSize}
                 onChange={(e) => setPackageSize(e.target.value)}
                 placeholder="e.g. 1kg (30 Servings) / 2kg (60 Servings)"
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block font-semibold text-[#141716] mb-1">Subtitle / Key Tagline</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Subtitle / Key Tagline</label>
               <input
                 type="text"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
                 placeholder="Cold-processed microfiltered whey with 27g protein per scoop"
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block font-semibold text-[#141716] mb-1">Detailed Description *</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Detailed Description *</label>
               <textarea
                 required
                 rows={4}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe source purity, extraction process, and athletic benefits..."
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#141716] mb-1">Base Price (NPR) *</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Base Price (NPR) *</label>
               <input
                 type="number"
                 required
                 value={basePrice}
                 onChange={(e) => setBasePrice(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#141716] mb-1">Compare-At Price (Optional Strikeout)</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Compare-At Price (Optional Strikeout)</label>
               <input
                 type="number"
                 value={compareAtPrice ?? ""}
                 onChange={(e) => setCompareAtPrice(e.target.value ? Number(e.target.value) : null)}
                 placeholder="e.g. 4000"
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
           </div>
         </div>
 
         {/* Nutritional & Allergen Information */}
-        <div className="bg-white border border-[#e6dfd3] rounded-2xl p-6 shadow-xs space-y-4">
-          <h2 className="font-serif text-base font-bold text-[#141716] border-b border-[#f3eee3] pb-2">
-            2. Ingredients & Usage Directions
+        <div className="atelier-card rounded-2xl p-6 space-y-4">
+          <h2 className="font-serif text-base font-semibold text-[#f5efe6] border-b border-white/[0.08] pb-2">
+            2. Ingredients &amp; Usage Directions
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block font-semibold text-[#141716] mb-1">Full Ingredients List</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Full Ingredients List</label>
               <textarea
                 rows={2}
                 value={ingredients}
                 onChange={(e) => setIngredients(e.target.value)}
                 placeholder="e.g. Grass-Fed Whey Protein Isolate, Organic Vanilla Bean, Sunflower Lecithin, Stevia."
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#141716] mb-1">Suggested Usage Directions</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Suggested Usage Directions</label>
               <textarea
                 rows={2}
                 value={suggestedUsage}
                 onChange={(e) => setSuggestedUsage(e.target.value)}
                 placeholder="Mix 1 scoop with 250ml water 30 mins post-workout."
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#141716] mb-1">Allergens & Verification Notice</label>
+              <label className="block font-semibold text-[#f5efe6] mb-1.5">Allergens &amp; Verification Notice</label>
               <textarea
                 rows={2}
                 value={allergens}
                 onChange={(e) => setAllergens(e.target.value)}
                 placeholder="List all allergens shown on the package."
-                className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                className="w-full px-3.5 py-2 atelier-input rounded-xl"
               />
             </div>
           </div>
         </div>
 
         {/* Images */}
-        <div className="bg-white border border-[#e6dfd3] rounded-2xl p-6 shadow-xs space-y-4">
-          <h2 className="font-serif text-base font-bold text-[#141716] border-b border-[#f3eee3] pb-2">
+        <div className="atelier-card rounded-2xl p-6 space-y-4">
+          <h2 className="font-serif text-base font-semibold text-[#f5efe6] border-b border-white/[0.08] pb-2">
             3. Product Imagery (URLs)
           </h2>
 
@@ -362,12 +362,12 @@ export default function NewProductPage() {
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="https://images.unsplash.com/photo-..."
-              className="flex-1 px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+              className="flex-1 px-3.5 py-2 atelier-input rounded-xl"
             />
             <button
               type="button"
               onClick={handleAddImage}
-              className="px-4 py-2 bg-[#1b3b2c] text-white font-semibold rounded-lg hover:bg-[#25513d]"
+              className="px-4 py-2 bg-[#d9a760] text-[#110e0a] font-bold rounded-xl hover:bg-[#e7be82]"
             >
               Add URL
             </button>
@@ -375,7 +375,7 @@ export default function NewProductPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             {images.map((img, idx) => (
-              <div key={idx} className="relative rounded-xl border border-[#e6dfd3] overflow-hidden bg-gray-50 aspect-square">
+              <div key={idx} className="relative rounded-xl border border-white/[0.08] overflow-hidden bg-[#181512] aspect-square">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img} alt="Preview" className="w-full h-full object-cover" />
                 <button
@@ -391,15 +391,15 @@ export default function NewProductPage() {
         </div>
 
         {/* Variants & SKUs */}
-        <div className="bg-white border border-[#e6dfd3] rounded-2xl p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-[#f3eee3] pb-2">
-            <h2 className="font-serif text-base font-bold text-[#141716]">
-              4. Variants, Flavors, & Inventory
+        <div className="atelier-card rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-2">
+            <h2 className="font-serif text-base font-semibold text-[#f5efe6]">
+              4. Variants, Flavors, &amp; Inventory
             </h2>
             <button
               type="button"
               onClick={handleAddVariant}
-              className="flex items-center space-x-1 text-xs text-[#1b3b2c] font-semibold hover:underline"
+              className="flex items-center space-x-1 text-xs text-[#d9a760] font-semibold hover:underline"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Variant</span>
@@ -408,9 +408,9 @@ export default function NewProductPage() {
 
           <div className="space-y-4">
             {variants.map((v, idx) => (
-              <div key={idx} className="p-4 bg-[#fbf9f5] border border-[#e6dfd3] rounded-xl grid grid-cols-1 sm:grid-cols-6 gap-3 items-end">
+              <div key={idx} className="p-4 bg-[#0e0c0a] border border-white/[0.08] rounded-xl grid grid-cols-1 sm:grid-cols-6 gap-3 items-end">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-[#141716] mb-1">Variant Name</label>
+                  <label className="block text-[11px] font-semibold text-[#f5efe6] mb-1">Variant Name</label>
                   <input
                     type="text"
                     required
@@ -421,12 +421,12 @@ export default function NewProductPage() {
                       setVariants(updated);
                     }}
                     placeholder="e.g. Bourbon Vanilla / 1kg"
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#e6dfd3] rounded-lg text-xs"
+                    className="w-full px-2.5 py-1.5 atelier-input rounded-lg text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#141716] mb-1">SKU</label>
+                  <label className="block text-[11px] font-semibold text-[#f5efe6] mb-1">SKU</label>
                   <input
                     type="text"
                     required
@@ -437,12 +437,12 @@ export default function NewProductPage() {
                       setVariants(updated);
                     }}
                     placeholder="WHEY-VAN-1"
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#e6dfd3] rounded-lg text-xs"
+                    className="w-full px-2.5 py-1.5 atelier-input rounded-lg text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#141716] mb-1">Price (NPR)</label>
+                  <label className="block text-[11px] font-semibold text-[#f5efe6] mb-1">Price (NPR)</label>
                   <input
                     type="number"
                     required
@@ -452,12 +452,12 @@ export default function NewProductPage() {
                       updated[idx].price = Number(e.target.value);
                       setVariants(updated);
                     }}
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#e6dfd3] rounded-lg text-xs"
+                    className="w-full px-2.5 py-1.5 atelier-input rounded-lg text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#141716] mb-1">Stock</label>
+                  <label className="block text-[11px] font-semibold text-[#f5efe6] mb-1">Stock</label>
                   <input
                     type="number"
                     required
@@ -467,7 +467,7 @@ export default function NewProductPage() {
                       updated[idx].stock = Number(e.target.value);
                       setVariants(updated);
                     }}
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#e6dfd3] rounded-lg text-xs"
+                    className="w-full px-2.5 py-1.5 atelier-input rounded-lg text-xs"
                   />
                 </div>
 
@@ -476,7 +476,7 @@ export default function NewProductPage() {
                     type="button"
                     onClick={() => handleRemoveVariant(idx)}
                     disabled={variants.length <= 1}
-                    className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg disabled:opacity-30"
+                    className="p-2 text-rose-400 hover:bg-rose-500/12 rounded-lg disabled:opacity-30"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -487,15 +487,15 @@ export default function NewProductPage() {
         </div>
 
         {/* Merchandising Toggles */}
-        <div className="bg-white border border-[#e6dfd3] rounded-2xl p-6 shadow-xs flex flex-wrap gap-6">
+        <div className="atelier-card rounded-2xl p-6 flex flex-wrap gap-6">
           <label className="flex items-center space-x-2 cursor-pointer">
             <input
               type="checkbox"
               checked={isFeatured}
               onChange={(e) => setIsFeatured(e.target.checked)}
-              className="text-[#1b3b2c] focus:ring-[#1b3b2c] rounded"
+              className="accent-[#d9a760] rounded"
             />
-            <span className="font-semibold text-[#141716]">Featured Formulation</span>
+            <span className="font-semibold text-[#f5efe6]">Featured Formulation</span>
           </label>
 
           <label className="flex items-center space-x-2 cursor-pointer">
@@ -503,9 +503,9 @@ export default function NewProductPage() {
               type="checkbox"
               checked={isBestseller}
               onChange={(e) => setIsBestseller(e.target.checked)}
-              className="text-[#1b3b2c] focus:ring-[#1b3b2c] rounded"
+              className="accent-[#d9a760] rounded"
             />
-            <span className="font-semibold text-[#141716]">Bestseller Badge</span>
+            <span className="font-semibold text-[#f5efe6]">Bestseller Badge</span>
           </label>
 
           <label className="flex items-center space-x-2 cursor-pointer">
@@ -513,9 +513,9 @@ export default function NewProductPage() {
               type="checkbox"
               checked={isNewArrival}
               onChange={(e) => setIsNewArrival(e.target.checked)}
-              className="text-[#1b3b2c] focus:ring-[#1b3b2c] rounded"
+              className="accent-[#d9a760] rounded"
             />
-            <span className="font-semibold text-[#141716]">New Arrival Badge</span>
+            <span className="font-semibold text-[#f5efe6]">New Arrival Badge</span>
           </label>
 
           <label className="flex items-center space-x-2 cursor-pointer">
@@ -523,9 +523,9 @@ export default function NewProductPage() {
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="text-[#1b3b2c] focus:ring-[#1b3b2c] rounded"
+              className="accent-[#d9a760] rounded"
             />
-            <span className="font-semibold text-[#141716]">Active on Storefront</span>
+            <span className="font-semibold text-[#f5efe6]">Active on Storefront</span>
           </label>
         </div>
 
@@ -533,14 +533,14 @@ export default function NewProductPage() {
         <div className="flex justify-end space-x-4">
           <Link
             href="/admin/products"
-            className="px-6 py-3 bg-white border border-[#e6dfd3] text-[#5c6b64] font-semibold rounded-xl hover:bg-[#fbf9f5]"
+            className="px-6 py-3 bg-white/[0.05] border border-white/[0.12] text-[#b8afa2] font-semibold rounded-xl hover:bg-white/[0.09]"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-8 py-3 bg-[#1b3b2c] text-white font-bold rounded-xl hover:bg-[#25513d] transition-colors disabled:opacity-50"
+            className="px-8 py-3 bg-[#d9a760] text-[#110e0a] font-bold rounded-xl hover:bg-[#e7be82] transition-colors disabled:opacity-50"
           >
             {isSubmitting ? "Saving Product..." : "Publish Product Formulation"}
           </button>

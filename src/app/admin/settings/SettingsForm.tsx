@@ -66,10 +66,10 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl text-xs">
       {message && (
         <div
-          className={`p-4 rounded-xl text-xs flex items-center space-x-2 ${
+          className={`p-4 rounded-xl text-xs flex items-center space-x-2 border ${
             message.isError
-              ? "bg-rose-50 border border-rose-200 text-rose-700"
-              : "bg-emerald-50 border border-emerald-200 text-emerald-800"
+              ? "bg-rose-500/12 border-rose-500/30 text-rose-300"
+              : "bg-emerald-500/12 border-emerald-500/30 text-emerald-300"
           }`}
         >
           {message.isError ? <AlertCircle className="w-4 h-4" /> : <Check className="w-4 h-4" />}
@@ -78,76 +78,76 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
       )}
 
       {/* Brand Identity & Contact */}
-      <div className="bg-white border border-[#e6dfd3] rounded-2xl p-6 shadow-xs space-y-4">
-        <h2 className="font-serif text-base font-bold text-[#141716] border-b border-[#f3eee3] pb-2">
-          1. Brand Identity & Customer Service
+      <div className="atelier-card rounded-2xl p-6 space-y-4">
+        <h2 className="font-serif text-base font-semibold text-[#f5efe6] border-b border-white/[0.08] pb-2">
+          1. Brand Identity &amp; Customer Service
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block font-semibold text-[#141716] mb-1">Store Name</label>
+            <label className="block font-semibold text-[#f5efe6] mb-1.5">Store Name</label>
             <input
               type="text"
               required
               value={storeName}
               onChange={(e) => setStoreName(e.target.value)}
-              className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
+              className="w-full px-3.5 py-2 atelier-input rounded-xl"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-[#141716] mb-1">Customer Care Email</label>
+            <label className="block font-semibold text-[#f5efe6] mb-1.5">Customer Care Email</label>
             <input
               type="email"
               required
               value={storeEmail}
               onChange={(e) => setStoreEmail(e.target.value)}
-              className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
+              className="w-full px-3.5 py-2 atelier-input rounded-xl"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-[#141716] mb-1">Support Phone Hotline</label>
+            <label className="block font-semibold text-[#f5efe6] mb-1.5">Support Phone Hotline</label>
             <input
               type="text"
               required
               value={storePhone}
               onChange={(e) => setStorePhone(e.target.value)}
-              className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
+              className="w-full px-3.5 py-2 atelier-input rounded-xl"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-[#141716] mb-1">Physical Office Address</label>
+            <label className="block font-semibold text-[#f5efe6] mb-1.5">Physical Office Address</label>
             <input
               type="text"
               value={storeAddress}
               onChange={(e) => setStoreAddress(e.target.value)}
-              className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
+              className="w-full px-3.5 py-2 atelier-input rounded-xl"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block font-semibold text-[#141716] mb-1">Store Slogan / Tagline</label>
+            <label className="block font-semibold text-[#f5efe6] mb-1.5">Store Slogan / Tagline</label>
             <input
               type="text"
               value={storeTagline}
               onChange={(e) => setStoreTagline(e.target.value)}
-              className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
+              className="w-full px-3.5 py-2 atelier-input rounded-xl"
             />
           </div>
         </div>
       </div>
 
       {/* Shipping & Delivery Configuration */}
-      <div className="bg-white border border-[#e6dfd3] rounded-2xl p-6 shadow-xs space-y-4">
-        <h2 className="font-serif text-base font-bold text-[#141716] border-b border-[#f3eee3] pb-2">
-          2. Domestic Shipping & Delivery Rules (Nepal)
+      <div className="atelier-card rounded-2xl p-6 space-y-4">
+        <h2 className="font-serif text-base font-semibold text-[#f5efe6] border-b border-white/[0.08] pb-2">
+          2. Domestic Shipping &amp; Delivery Rules (Nepal)
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block font-semibold text-[#141716] mb-1">
+            <label className="block font-semibold text-[#f5efe6] mb-1.5">
               Free Delivery Order Threshold (NPR)
             </label>
             <input
@@ -155,15 +155,15 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
               required
               value={freeShippingThreshold}
               onChange={(e) => setFreeShippingThreshold(e.target.value)}
-              className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg font-bold text-[#1b3b2c]"
+              className="w-full px-3.5 py-2 atelier-input rounded-xl font-bold text-[#e7be82]"
             />
-            <span className="text-[10px] text-[#85958d] mt-1 block">
+            <span className="text-[10px] text-[#7d7468] mt-1 block">
               Cart subtotals above this amount receive free domestic shipping.
             </span>
           </div>
 
           <div>
-            <label className="block font-semibold text-[#141716] mb-1">
+            <label className="block font-semibold text-[#f5efe6] mb-1.5">
               Standard Domestic Delivery Fee (NPR)
             </label>
             <input
@@ -171,12 +171,12 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
               required
               value={standardShippingFee}
               onChange={(e) => setStandardShippingFee(e.target.value)}
-              className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
+              className="w-full px-3.5 py-2 atelier-input rounded-xl"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-[#141716] mb-1">
+            <label className="block font-semibold text-[#f5efe6] mb-1.5">
               Express Priority Courier Fee (NPR)
             </label>
             <input
@@ -184,76 +184,76 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
               required
               value={expressShippingFee}
               onChange={(e) => setExpressShippingFee(e.target.value)}
-              className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
+              className="w-full px-3.5 py-2 atelier-input rounded-xl"
             />
           </div>
         </div>
       </div>
 
       {/* Storefront Banners & Notices */}
-      <div className="bg-white border border-[#e6dfd3] rounded-2xl p-6 shadow-xs space-y-4">
-        <h2 className="font-serif text-base font-bold text-[#141716] border-b border-[#f3eee3] pb-2">
+      <div className="atelier-card rounded-2xl p-6 space-y-4">
+        <h2 className="font-serif text-base font-semibold text-[#f5efe6] border-b border-white/[0.08] pb-2">
           3. Top Announcement Header Bar
         </h2>
 
         <div>
-          <label className="block font-semibold text-[#141716] mb-1">Announcement Marquee Text</label>
+          <label className="block font-semibold text-[#f5efe6] mb-1.5">Announcement Marquee Text</label>
           <input
             type="text"
             value={announcementBar}
             onChange={(e) => setAnnouncementBar(e.target.value)}
-            className="w-full px-3 py-2 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg"
+            className="w-full px-3.5 py-2 atelier-input rounded-xl"
           />
         </div>
       </div>
 
       {/* Permanent Developer & Platform Attribution (Locked & Non-Editable) */}
-      <div className="bg-[#fbf9f5] border border-[#e6dfd3] rounded-2xl p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-[#e6dfd3] pb-3">
+      <div className="bg-[#0e0c0a] border border-white/[0.08] rounded-2xl p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
           <div className="flex items-center space-x-2">
-            <Lock className="w-4 h-4 text-[#1b3b2c]" />
-            <h2 className="font-serif text-base font-bold text-[#141716]">
-              4. System Architecture & Platform Developer
+            <Lock className="w-4 h-4 text-[#d9a760]" />
+            <h2 className="font-serif text-base font-semibold text-[#f5efe6]">
+              4. System Architecture &amp; Platform Developer
             </h2>
           </div>
-          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#e8f0eb] text-[#1b3b2c] border border-[#c2dbce]">
-            <ShieldCheck className="w-3 h-3 text-[#1b3b2c]" />
+          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#d9a760]/12 text-[#e7be82] border border-[#d9a760]/30">
+            <ShieldCheck className="w-3 h-3 text-[#d9a760]" />
             <span>Immutable Core System Component</span>
           </span>
         </div>
 
-        <p className="text-xs text-[#5c6b64] leading-relaxed">
-          This eCommerce platform, authentication system, database models, and domestic payment integrations (eSewa &amp; Khalti) were built by <strong>Kushal Adhikari</strong>. This attribution is hardcoded into the codebase and cannot be edited, overridden, or removed from this administration portal.
+        <p className="text-xs text-[#b8afa2] leading-relaxed">
+          This eCommerce platform, authentication system, database models, and domestic payment integrations (eSewa &amp; Khalti) were built by <strong className="text-[#f5efe6]">Kushal Adhikari</strong>. This attribution is hardcoded into the codebase and cannot be edited, overridden, or removed from this administration portal.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <div className="p-3.5 bg-white border border-[#e6dfd3] rounded-xl flex items-center justify-between">
+          <div className="p-3.5 bg-[#141210] border border-white/[0.08] rounded-xl flex items-center justify-between">
             <div>
-              <span className="text-[10px] uppercase font-bold text-[#85958d] block tracking-wider">
+              <span className="text-[10px] uppercase font-bold text-[#7d7468] block tracking-wider">
                 Platform Developer
               </span>
-              <span className="text-xs font-bold text-[#141716] mt-0.5 block">
+              <span className="text-xs font-bold text-[#f5efe6] mt-0.5 block">
                 Kushal Adhikari
               </span>
             </div>
-            <span className="text-[10px] text-[#85958d] font-mono bg-[#f4f1ea] px-2 py-0.5 rounded border border-[#e6dfd3]">
+            <span className="text-[10px] text-[#7d7468] font-mono bg-white/[0.05] px-2 py-0.5 rounded border border-white/[0.08]">
               Read-Only
             </span>
           </div>
 
-          <div className="p-3.5 bg-white border border-[#e6dfd3] rounded-xl flex items-center justify-between">
+          <div className="p-3.5 bg-[#141210] border border-white/[0.08] rounded-xl flex items-center justify-between">
             <div>
-              <span className="text-[10px] uppercase font-bold text-[#85958d] block tracking-wider">
+              <span className="text-[10px] uppercase font-bold text-[#7d7468] block tracking-wider">
                 Support &amp; Contact
               </span>
               <a
                 href="mailto:kragorganic@gmail.com"
-                className="text-xs font-bold text-[#1b3b2c] hover:underline mt-0.5 block"
+                className="text-xs font-bold text-[#e7be82] hover:underline mt-0.5 block"
               >
                 kragorganic@gmail.com
               </a>
             </div>
-            <span className="text-[10px] text-[#85958d] font-mono bg-[#f4f1ea] px-2 py-0.5 rounded border border-[#e6dfd3]">
+            <span className="text-[10px] text-[#7d7468] font-mono bg-white/[0.05] px-2 py-0.5 rounded border border-white/[0.08]">
               Verified
             </span>
           </div>
@@ -265,7 +265,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
         <button
           type="submit"
           disabled={isSaving}
-          className="px-8 py-3 bg-[#1b3b2c] text-white font-bold rounded-xl hover:bg-[#25513d] transition-colors disabled:opacity-50"
+          className="px-8 py-3 bg-[#d9a760] text-[#110e0a] font-bold rounded-xl hover:bg-[#e7be82] transition-colors disabled:opacity-50"
         >
           {isSaving ? "Saving Configuration..." : "Save Store Settings"}
         </button>

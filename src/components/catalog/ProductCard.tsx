@@ -47,27 +47,27 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
     : 0;
 
   return (
-    <div className="group relative bg-white border border-[#e6dfd3] rounded-xl overflow-hidden card-hover-lift flex flex-col">
+    <div className="group relative atelier-card rounded-2xl overflow-hidden card-hover-lift flex flex-col">
       {/* Badges Overlay */}
       <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-col gap-1.5">
         {isOutOfStock ? (
-          <span className="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase bg-[#141716] text-white rounded-md shadow-xs">
+          <span className="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase bg-[#0a0908]/85 backdrop-blur-md text-[#b8afa2] border border-white/15 rounded-lg">
             Out of Stock
           </span>
         ) : (
           <>
             {product.isBestseller && (
-              <span className="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase bg-[#1b3b2c] text-white rounded-md shadow-xs flex items-center space-x-1">
+              <span className="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase bg-[#0a0908]/85 backdrop-blur-md text-[#e7be82] border border-[#d9a760]/35 rounded-lg flex items-center space-x-1">
                 <span>Bestseller</span>
               </span>
             )}
             {product.isNewArrival && (
-              <span className="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase bg-[#b87328] text-white rounded-md shadow-xs animate-badge-glow">
+              <span className="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase bg-[#d9a760] text-[#110e0a] rounded-lg shadow-xs animate-badge-glow">
                 ★ New
               </span>
             )}
             {hasDiscount && (
-              <span className="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase bg-emerald-800 text-white rounded-md shadow-xs">
+              <span className="px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase bg-emerald-500/90 text-[#07150f] rounded-lg shadow-xs">
                 Save {discountPercent}%
               </span>
             )}
@@ -76,7 +76,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
       </div>
 
       {/* Image Container with Link */}
-      <Link href={`/products/${product.slug}`} className="relative block aspect-square bg-[#fbf9f5] overflow-hidden">
+      <Link href={`/products/${product.slug}`} className="relative block aspect-square bg-[#181512] overflow-hidden">
         <Image
           src={primaryImage}
           loading={eager ? "eager" : "lazy"}
@@ -94,51 +94,52 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
             className="object-cover object-center absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out"
           />
         )}
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#13110f]/75 to-transparent pointer-events-none" />
       </Link>
 
       {/* Content Container */}
       <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
           {/* Category & Rating */}
-          <div className="flex items-center justify-between text-xs text-[#5c6b64] mb-1.5">
-            <span className="uppercase tracking-wider font-semibold text-[11px] text-[#8c571e]">
+          <div className="flex items-center justify-between text-xs text-[#7d7468] mb-1.5">
+            <span className="uppercase tracking-[0.12em] font-semibold text-[10px] text-[#d9a760]">
               {product.category?.name || "Pure Supplement"}
             </span>
             <div className="flex items-center space-x-1">
-              <Star className="w-3.5 h-3.5 fill-[#c98a3b] text-[#c98a3b]" />
-              <span className="font-semibold text-[#141716] text-[11px]">{avgRating}</span>
-              <span className="text-[10px] text-[#85958d]">({reviews.length})</span>
+              <Star className="w-3.5 h-3.5 fill-[#d9a760] text-[#d9a760]" />
+              <span className="font-semibold text-[#f5efe6] text-[11px]">{avgRating}</span>
+              <span className="text-[10px] text-[#7d7468]">({reviews.length})</span>
             </div>
           </div>
 
           {/* Product Title */}
           <Link href={`/products/${product.slug}`} className="after:absolute after:inset-0">
-            <h3 className="font-serif text-base font-semibold text-[#141716] group-hover:text-[#1b3b2c] transition-colors line-clamp-1">
+            <h3 className="font-serif text-base font-semibold text-[#f5efe6] group-hover:text-[#e7be82] transition-colors line-clamp-1">
               {product.name}
             </h3>
           </Link>
 
           {/* Subtitle / Package size */}
-          <p className="text-xs text-[#5c6b64] mt-1 line-clamp-2 min-h-[32px]">
+          <p className="text-xs text-[#b8afa2] mt-1 line-clamp-2 min-h-[32px] leading-relaxed">
             {product.subtitle || product.packageSize || "Cold-processed formulation for clean athletic performance."}
           </p>
         </div>
 
         {/* Pricing & CTA */}
-        <div className="mt-4 pt-3 border-t border-[#f3eee3] flex items-center justify-between">
+        <div className="mt-4 pt-3.5 border-t border-white/[0.08] flex items-center justify-between">
           <div>
             <div className="flex items-baseline space-x-2">
-              <span className="font-serif text-lg font-bold text-[#1b3b2c]">
+              <span className="font-serif text-lg font-bold text-[#e7be82]">
                 {formatPrice(product.basePrice)}
               </span>
               {hasDiscount && (
-                <span className="text-xs text-[#85958d] line-through">
+                <span className="text-xs text-[#7d7468] line-through">
                   {formatPrice(product.compareAtPrice!)}
                 </span>
               )}
             </div>
             {product.packageSize && (
-              <span className="text-[10px] text-[#85958d] block">
+              <span className="text-[10px] text-[#7d7468] block">
                 {product.packageSize.split("/")[0]}
               </span>
             )}
@@ -146,7 +147,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
 
           <Link
             href={`/products/${product.slug}`}
-            className="px-3.5 py-1.5 bg-[#f3eee3] text-[#1b3b2c] hover:bg-[#1b3b2c] hover:text-white rounded-lg text-xs font-semibold btn-shimmer btn-press transition-all duration-200"
+            className="relative z-10 px-3.5 py-1.5 bg-white/[0.06] text-[#f5efe6] border border-white/[0.10] hover:bg-[#d9a760] hover:text-[#110e0a] hover:border-[#d9a760] rounded-lg text-xs font-semibold btn-shimmer btn-press transition-all duration-200"
           >
             Select Options
           </Link>

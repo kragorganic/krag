@@ -169,10 +169,10 @@ function LoginForm() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16">
-      <div className="bg-white border border-[#e6dfd3] rounded-2xl p-8 shadow-xs">
+      <div className="atelier-card rounded-3xl p-8">
         <div className="text-center mb-6">
           <Link href="/" className="inline-block mx-auto mb-3">
-            <div className="w-14 h-14 rounded-2xl overflow-hidden bg-white p-1 border border-[#e6dfd3] shadow-xs flex items-center justify-center mx-auto hover:scale-105 transition-transform">
+            <div className="w-14 h-14 rounded-2xl overflow-hidden bg-[#f7f4ee] p-1 border border-white/20 shadow-md flex items-center justify-center mx-auto hover:scale-105 transition-transform">
               <Image
                 src="/images/krag-logo.jpeg"
                 alt="KRAG Organic Logo"
@@ -183,14 +183,14 @@ function LoginForm() {
               />
             </div>
           </Link>
-          <h1 className="font-serif text-2xl font-bold text-[#141716]">Welcome Back</h1>
-          <p className="text-xs text-[#5c6b64] mt-1">
+          <h1 className="font-serif text-2xl font-semibold text-[#f5efe6]">Welcome Back</h1>
+          <p className="text-xs text-[#b8afa2] mt-1">
             Sign in to track orders and manage your clean nutrition account.
           </p>
         </div>
 
         {errorMessage && (
-          <div className="mb-5 p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-start space-x-2">
+          <div className="mb-5 p-3 bg-rose-500/12 border border-rose-500/30 rounded-xl text-xs text-rose-300 flex items-start space-x-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>
@@ -202,10 +202,10 @@ function LoginForm() {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={isGoogleLoading || isLoading}
-              className="w-full py-2.5 px-4 bg-white hover:bg-[#fbf9f5] text-[#141716] font-semibold text-xs border border-[#d8d0c2] rounded-lg transition-colors flex items-center justify-center space-x-2.5 shadow-2xs disabled:opacity-60 cursor-pointer"
+              className="w-full py-2.5 px-4 bg-white/[0.06] hover:bg-white/[0.12] text-[#f5efe6] font-semibold text-xs border border-white/[0.14] rounded-xl transition-colors flex items-center justify-center space-x-2.5 disabled:opacity-60 cursor-pointer"
             >
               {isGoogleLoading ? (
-                <span className="inline-block w-4 h-4 border-2 border-[#1b3b2c] border-t-transparent rounded-full animate-spin" />
+                <span className="inline-block w-4 h-4 border-2 border-[#d9a760] border-t-transparent rounded-full animate-spin" />
               ) : (
                 <GoogleIcon className="w-4 h-4" />
               )}
@@ -215,9 +215,9 @@ function LoginForm() {
             {/* Divider */}
             <div className="relative my-6 text-center">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-[#e6dfd3]" />
+                <div className="w-full border-t border-white/[0.08]" />
               </div>
-              <span className="relative bg-white px-3 text-[11px] font-medium text-[#85958d] uppercase tracking-wider">
+              <span className="relative bg-[#13110f] px-3 text-[11px] font-medium text-[#7d7468] uppercase tracking-wider">
                 or continue with email
               </span>
             </div>
@@ -226,16 +226,16 @@ function LoginForm() {
 
         {/* Verification Email Sent Card */}
         {otpSent ? (
-          <div className="p-5 bg-[#f3f8f5] border border-[#c3dfce] rounded-xl text-center space-y-3">
-            <div className="w-10 h-10 rounded-full bg-[#1b3b2c] text-white flex items-center justify-center mx-auto">
+          <div className="p-5 bg-emerald-500/10 border border-emerald-500/25 rounded-2xl text-center space-y-3">
+            <div className="w-10 h-10 rounded-full bg-[#d9a760] text-[#110e0a] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-serif font-semibold text-sm text-[#141716]">
+              <h3 className="font-serif font-semibold text-sm text-[#f5efe6]">
                 Verification Link Sent
               </h3>
-              <p className="text-xs text-[#5c6b64] mt-1 leading-relaxed">
-                We sent a secure login link to <strong className="text-[#1b3b2c]">{email}</strong>.
+              <p className="text-xs text-[#b8afa2] mt-1 leading-relaxed">
+                We sent a secure login link to <strong className="text-[#e7be82]">{email}</strong>.
                 Click the link in your email to sign in instantly.
               </p>
             </div>
@@ -244,7 +244,7 @@ function LoginForm() {
                 type="button"
                 onClick={handleSendVerificationEmail}
                 disabled={resendCooldown > 0 || isLoading}
-                className="w-full sm:w-auto px-3 py-1.5 bg-[#1b3b2c] hover:bg-[#25513d] text-white text-[11px] font-semibold rounded-md transition-colors disabled:opacity-50"
+                className="w-full sm:w-auto px-3.5 py-2 bg-[#d9a760] hover:bg-[#e7be82] text-[#110e0a] text-[11px] font-bold rounded-lg transition-colors disabled:opacity-50"
               >
                 {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend Link"}
               </button>
@@ -254,7 +254,7 @@ function LoginForm() {
                   setOtpSent(false);
                   setEmail("");
                 }}
-                className="w-full sm:w-auto px-3 py-1.5 bg-white border border-[#d8d0c2] text-[#5c6b64] hover:text-[#141716] text-[11px] font-semibold rounded-md transition-colors"
+                className="w-full sm:w-auto px-3.5 py-2 bg-white/[0.06] border border-white/[0.12] text-[#b8afa2] hover:text-[#f5efe6] text-[11px] font-semibold rounded-lg transition-colors"
               >
                 Use Different Email
               </button>
@@ -263,17 +263,17 @@ function LoginForm() {
         ) : (
           <div>
             {/* Mode Switcher Tabs */}
-            <div className="flex bg-[#f4efe6] p-1 rounded-lg mb-4 text-xs font-semibold">
+            <div className="flex bg-[#0d0c0a] border border-white/[0.08] p-1 rounded-xl mb-4 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => {
                   setAuthMode("otp");
                   setErrorMessage("");
                 }}
-                className={`flex-1 py-1.5 rounded-md flex items-center justify-center space-x-1.5 transition-all ${
+                className={`flex-1 py-2 rounded-lg flex items-center justify-center space-x-1.5 transition-all ${
                   authMode === "otp"
-                    ? "bg-white text-[#1b3b2c] shadow-2xs"
-                    : "text-[#5c6b64] hover:text-[#141716]"
+                    ? "bg-[#231f1b] text-[#e7be82] border border-[#d9a760]/30"
+                    : "text-[#7d7468] hover:text-[#f5efe6]"
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -285,10 +285,10 @@ function LoginForm() {
                   setAuthMode("password");
                   setErrorMessage("");
                 }}
-                className={`flex-1 py-1.5 rounded-md flex items-center justify-center space-x-1.5 transition-all ${
+                className={`flex-1 py-2 rounded-lg flex items-center justify-center space-x-1.5 transition-all ${
                   authMode === "password"
-                    ? "bg-white text-[#1b3b2c] shadow-2xs"
-                    : "text-[#5c6b64] hover:text-[#141716]"
+                    ? "bg-[#231f1b] text-[#e7be82] border border-[#d9a760]/30"
+                    : "text-[#7d7468] hover:text-[#f5efe6]"
                 }`}
               >
                 <KeyRound className="w-3.5 h-3.5" />
@@ -300,21 +300,21 @@ function LoginForm() {
             {authMode === "otp" ? (
               <form onSubmit={handleSendVerificationEmail} className="space-y-4 text-xs">
                 <div>
-                  <label className="block font-semibold text-[#141716] mb-1">
+                  <label className="block font-semibold text-[#f5efe6] mb-1.5">
                     Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#85958d]" />
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7d7468]" />
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full pl-9 pr-3 py-2.5 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                      className="w-full pl-10 pr-3 py-2.5 atelier-input rounded-xl"
                     />
                   </div>
-                  <p className="text-[11px] text-[#85958d] mt-1.5">
+                  <p className="text-[11px] text-[#7d7468] mt-1.5">
                     We will send a one-click verification login link to your inbox.
                   </p>
                 </div>
@@ -322,7 +322,7 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 bg-[#1b3b2c] hover:bg-[#25513d] text-white font-semibold rounded-lg transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-3 bg-[#d9a760] hover:bg-[#e7be82] text-[#110e0a] font-bold rounded-xl transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? (
                     <span>Sending Verification Email...</span>
@@ -336,35 +336,35 @@ function LoginForm() {
               /* Password Form */
               <form onSubmit={handlePasswordSubmit} className="space-y-4 text-xs">
                 <div>
-                  <label className="block font-semibold text-[#141716] mb-1">
+                  <label className="block font-semibold text-[#f5efe6] mb-1.5">
                     Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#85958d]" />
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7d7468]" />
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full pl-9 pr-3 py-2.5 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                      className="w-full pl-10 pr-3 py-2.5 atelier-input rounded-xl"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#141716] mb-1">
+                  <label className="block font-semibold text-[#f5efe6] mb-1.5">
                     Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#85958d]" />
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7d7468]" />
                     <input
                       type="password"
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full pl-9 pr-3 py-2.5 bg-[#fbf9f5] border border-[#e6dfd3] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1b3b2c]"
+                      className="w-full pl-10 pr-3 py-2.5 atelier-input rounded-xl"
                     />
                   </div>
                 </div>
@@ -372,7 +372,7 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 bg-[#1b3b2c] hover:bg-[#25513d] text-white font-semibold rounded-lg transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-3 bg-[#d9a760] hover:bg-[#e7be82] text-[#110e0a] font-bold rounded-xl transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? <span>Signing In...</span> : <span>Sign In</span>}
                   <ArrowRight className="w-4 h-4" />
@@ -382,9 +382,9 @@ function LoginForm() {
           </div>
         )}
 
-        <div className="mt-6 text-center text-xs text-[#5c6b64] pt-4 border-t border-[#f3eee3]">
+        <div className="mt-6 text-center text-xs text-[#b8afa2] pt-4 border-t border-white/[0.08]">
           Don&apos;t have an account yet?{" "}
-          <Link href="/register" className="text-[#1b3b2c] font-semibold hover:underline">
+          <Link href="/register" className="text-[#d9a760] font-semibold hover:underline">
             Register free
           </Link>
         </div>
@@ -398,8 +398,8 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="max-w-md mx-auto px-4 py-24 text-center">
-          <div className="w-8 h-8 border-2 border-[#1b3b2c] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-[#5c6b64] mt-3">Loading login...</p>
+          <div className="w-8 h-8 border-2 border-[#d9a760] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs text-[#b8afa2] mt-3">Loading login...</p>
         </div>
       }
     >
